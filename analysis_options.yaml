@@ -1,0 +1,12 @@
+# قواعد التحليل الرسمية بتاعة Flutter
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+  errors:
+    # إصدار Flutter 3.50 بقى بيعتبر package:flutter/material.dart "قديم"
+    # وبيطلب package:material_ui/material_ui.dart بداله.
+    # إحنا مكملين بـ flutter/material لأنه اللي متشرح في الكورس وبيشتغل في كل الإصدارات.
+    # السطر ده بيمنع تنبيه الـ deprecation بس، مش بيمنع أي خطأ حقيقي.
+    deprecated_member_use: ignore

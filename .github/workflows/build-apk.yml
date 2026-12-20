@@ -1,0 +1,311 @@
+name: build-cross-platform
+
+on:
+  push:
+    branches: [ main, feature/expanded-local-guide ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shops-guide-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_NAME: shops_guide
+  APP_ORG: com.apexstudio
+
+jobs:
+  build-android:
+    name: Android APK + tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Android project
+        shell: bash
+        run: |
+          flutter create --platforms=android --org "$APP_ORG" --project-name "$APP_NAME" .
+          sed -i 's/android:label="shops_guide"/android:label="دليل المحلات"/' android/app/src/main/AndroidManifest.xml
+          python3 - <<'PY'
+          from pathlib import Path
+          gradle = Path("android/app/build.gradle.kts")
+          content = gradle.read_text(encoding="utf-8")
+          content = content.replace("minSdk = flutter.minSdkVersion", "minSdk = 24")
+          gradle.write_text(content, encoding="utf-8")
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text(encoding="utf-8")
+          permission = '<uses-permission android:name="android.permission.INTERNET" />'
+          if permission not in content:
+              content = content.replace("<application", f"    {permission}\n    <application", 1)
+              manifest.write_text(content, encoding="utf-8")
+          PY
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Generate launcher icons
+        run: dart run flutter_launcher_icons -f tool/icons/android.yaml
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build Android APK
+        run: flutter build apk --release
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shops-guide-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  build-windows:
+    name: Windows 10/11 x64 + tests
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Enable Windows desktop and create runner
+        shell: pwsh
+        run: |
+          flutter config --enable-windows-desktop
+          flutter create --platforms=windows --org "$env:APP_ORG" --project-name "$env:APP_NAME" .
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Generate launcher icons
+        run: dart run flutter_launcher_icons -f tool/icons/windows.yaml
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build Windows app
+        run: flutter build windows --release
+
+      - name: Package Windows app
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "shops-guide-windows-x64.zip" -Force
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: shops-guide-windows-x64
+          path: shops-guide-windows-x64.zip
+          if-no-files-found: error
+
+  build-macos:
+    name: macOS ${{ matrix.arch }} + tests
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26-intel
+            arch: intel-x64
+          - os: macos-26
+            arch: apple-silicon-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Enable macOS desktop and create runner
+        shell: bash
+        run: |
+          flutter config --enable-macos-desktop
+          flutter create --platforms=macos --org "$APP_ORG" --project-name "$APP_NAME" .
+          perl -0pi -e 's/MACOSX_DEPLOYMENT_TARGET = [0-9.]+;/MACOSX_DEPLOYMENT_TARGET = 12.0;/g' macos/Runner.xcodeproj/project.pbxproj
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Generate launcher icons
+        run: dart run flutter_launcher_icons -f tool/icons/macos.yaml
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build macOS app
+        run: flutter build macos --release
+
+      - name: Package macOS app
+        shell: bash
+        run: |
+          APP_PATH="$(find build/macos/Build/Products/Release -maxdepth 1 -type d -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "shops-guide-macos-${{ matrix.arch }}.zip"
+
+      - name: Upload macOS build
+        uses: actions/upload-artifact@v4
+        with:
+          name: shops-guide-macos-${{ matrix.arch }}
+          path: shops-guide-macos-${{ matrix.arch }}.zip
+          if-no-files-found: error
+
+  build-ios:
+    name: iOS 15+ device build + Simulator smoke test
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create iOS runner and set minimum OS
+        shell: bash
+        run: |
+          flutter create --platforms=ios --org "$APP_ORG" --project-name "$APP_NAME" .
+          perl -0pi -e 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/Runner.xcodeproj/project.pbxproj
+          perl -0pi -e "s/^# platform :ios, '[^']+'/platform :ios, '15.0'/m" ios/Podfile
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Generate launcher icons
+        run: dart run flutter_launcher_icons -f tool/icons/ios.yaml
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build unsigned iOS device app
+        run: flutter build ios --release --no-codesign
+
+      - name: Build iOS Simulator app
+        run: flutter build ios --simulator --debug
+
+      - name: Install and launch on iOS Simulator
+        shell: bash
+        run: |
+          SIMULATOR_ID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); devices=[d for group in data["devices"].values() for d in group if "iPhone" in d["name"] and d["isAvailable"]]; print(devices[0]["udid"] if devices else "")')"
+          if [ -z "$SIMULATOR_ID" ]; then
+            echo "No available iPhone Simulator device was found."
+            exit 1
+          fi
+          xcrun simctl boot "$SIMULATOR_ID" || true
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+          xcrun simctl install "$SIMULATOR_ID" build/ios/iphonesimulator/Runner.app
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' build/ios/iphonesimulator/Runner.app/Info.plist)
+          xcrun simctl launch "$SIMULATOR_ID" "$BUNDLE_ID"
+
+      - name: Package unsigned iOS app
+        shell: bash
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app shops-guide-ios-unsigned-app.zip
+
+      - name: Upload unsigned iOS build
+        uses: actions/upload-artifact@v4
+        with:
+          name: shops-guide-ios-unsigned
+          path: shops-guide-ios-unsigned-app.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish all platform builds
+    if: github.ref == 'refs/heads/main'
+    needs:
+      - build-android
+      - build-windows
+      - build-macos
+      - build-ios
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android build
+        uses: actions/download-artifact@v4
+        with:
+          name: shops-guide-android-apk
+          path: dist/android
+
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: shops-guide-windows-x64
+          path: dist/windows
+
+      - name: Download macOS Intel build
+        uses: actions/download-artifact@v4
+        with:
+          name: shops-guide-macos-intel-x64
+          path: dist/macos-intel
+
+      - name: Download macOS Apple Silicon build
+        uses: actions/download-artifact@v4
+        with:
+          name: shops-guide-macos-apple-silicon-arm64
+          path: dist/macos-apple-silicon
+
+      - name: Download iOS unsigned build
+        uses: actions/download-artifact@v4
+        with:
+          name: shops-guide-ios-unsigned
+          path: dist/ios
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.0
+          name: دليل المحلات v1.1.0
+          body: |
+            Cross-platform release:
+            - Android APK.
+            - Windows x64 ZIP (Windows 10/11).
+            - macOS Intel x64 ZIP.
+            - macOS Apple Silicon arm64 ZIP.
+            - iOS unsigned app ZIP for signing/testing.
+
+            iOS installation on a physical iPhone and App Store distribution require Apple signing and provisioning.
+          files: |
+            dist/android/app-release.apk
+            dist/windows/shops-guide-windows-x64.zip
+            dist/macos-intel/shops-guide-macos-intel-x64.zip
+            dist/macos-apple-silicon/shops-guide-macos-apple-silicon-arm64.zip
+            dist/ios/shops-guide-ios-unsigned-app.zip
