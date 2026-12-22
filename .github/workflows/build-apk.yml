@@ -54,10 +54,16 @@ jobs:
           from pathlib import Path
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text(encoding="utf-8")
-          permission = '<uses-permission android:name="android.permission.INTERNET" />'
-          if permission not in content:
-              content = content.replace("<application", f"    {permission}\n    <application", 1)
-              manifest.write_text(content, encoding="utf-8")
+          permissions = [
+              "android.permission.INTERNET",
+              "android.permission.ACCESS_FINE_LOCATION",
+              "android.permission.ACCESS_COARSE_LOCATION",
+          ]
+          for perm in permissions:
+              tag = f'<uses-permission android:name="{perm}" />'
+              if tag not in content:
+                  content = content.replace("<application", f"    {tag}\n    <application", 1)
+          manifest.write_text(content, encoding="utf-8")
           PY
 
       - name: Get packages
@@ -292,8 +298,8 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: دليل المحلات v1.1.0
+          tag_name: 1.2.0
+          name: دليل المحلات v1.2.0
           body: |
             Cross-platform release:
             - Android APK.

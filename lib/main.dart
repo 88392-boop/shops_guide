@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const ShopsApp());
@@ -14,11 +15,7 @@ class ShopsApp extends StatelessWidget {
     return MaterialApp(
       title: 'دليل المحلات',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-      ),
-      // التطبيق كله بالعربي، فبنخلي اتجاه الشاشة من اليمين للشمال
+      theme: AppTheme.dark,
       builder: (BuildContext context, Widget? child) {
         return Directionality(
           textDirection: TextDirection.rtl,

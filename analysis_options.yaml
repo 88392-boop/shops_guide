@@ -4,6 +4,7 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - build/**
+    - web/**
   errors:
     # إصدار Flutter 3.50 بقى بيعتبر package:flutter/material.dart "قديم"
     # وبيطلب package:material_ui/material_ui.dart بداله.
