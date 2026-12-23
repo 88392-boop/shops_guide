@@ -78,12 +78,10 @@ class _NeonNavBarState extends State<NeonNavBar>
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: <Color>[Color(0xE60B2226), Color(0xF2051114)],
+                      colors: <Color>[Color(0xF20B1315), Color(0xFA070D0E)],
                     ),
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.11),
-                    ),
+                    border: Border.all(color: AppColors.line),
                     boxShadow: <BoxShadow>[
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.55),
@@ -130,10 +128,10 @@ class _NeonNavBarState extends State<NeonNavBar>
                               final double x = fromX + (toX - fromX) * t;
                               // العدسة بتتمط شوية في وسط الحركة (إحساس سايل)
                               final double bulge =
-                                  math.sin(math.pi * _c.value) * 12;
+                                  math.sin(math.pi * _c.value) * 4;
                               final double w =
                                   (itemWidth - 16 + bulge).clamp(56.0, itemWidth + 8);
-                              final double bloom = 0.22 + 0.30 * math.sin(math.pi * _c.value);
+                              final double bloom = 0.10 + 0.10 * math.sin(math.pi * _c.value);
 
                               return Stack(
                                 children: <Widget>[
@@ -259,7 +257,7 @@ class _Lens extends StatelessWidget {
                 gradient: RadialGradient(
                   radius: 0.9,
                   colors: <Color>[
-                    AppColors.neon.withValues(alpha: bloom * 0.72),
+                    AppColors.neon.withValues(alpha: bloom * 0.30),
                     AppColors.neon.withValues(alpha: 0),
                   ],
                 ),
@@ -270,25 +268,11 @@ class _Lens extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[
-                    AppColors.neon.withValues(alpha: 0.26),
-                    AppColors.neon.withValues(alpha: 0.05),
-                  ],
-                ),
+                color: AppColors.neon.withValues(alpha: 0.10),
                 border: Border.all(
-                  color: AppColors.neon.withValues(alpha: 0.55),
-                  width: 1.1,
+                  color: AppColors.neon.withValues(alpha: 0.30),
+                  width: 1,
                 ),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: AppColors.neon.withValues(alpha: 0.30),
-                    blurRadius: 16,
-                    spreadRadius: -6,
-                  ),
-                ],
               ),
             ),
           ),
@@ -324,31 +308,14 @@ class _CenterButtonState extends State<_CenterButton> {
         duration: const Duration(milliseconds: 150),
         curve: Curves.easeOut,
         child: Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
+          width: 60,
+          height: 60,
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: <Color>[AppColors.neon, AppColors.cyan],
-            ),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: AppColors.neon.withValues(alpha: 0.45),
-                blurRadius: 26,
-                spreadRadius: 1,
-              ),
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            color: AppColors.accent,
           ),
           child: const Icon(Icons.search_rounded,
-              color: Color(0xFF04211F), size: 28),
+              color: AppColors.onAccent, size: 26),
         ),
       ),
     );

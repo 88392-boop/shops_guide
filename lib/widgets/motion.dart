@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 
-/// إعدادات الحركة في مكان واحد: مدد قصيرة ومنحنى واحد،
-/// واحترام إعداد "تقليل الحركة" في النظام.
+/// الحركة: عائلة منحنى واحدة (easeOutCubic) وثلاث مدد قصيرة بس.
 class Motion {
   Motion._();
 
-  static const Duration fast = Duration(milliseconds: 220);
-  static const Duration normal = Duration(milliseconds: 380);
-  static const Duration slow = Duration(milliseconds: 520);
+  /// ضغطة/تغيّر لون.
+  static const Duration fast = Duration(milliseconds: 160);
+
+  /// ظهور عنصر أو تبديل حالة.
+  static const Duration base = Duration(milliseconds: 260);
+
+  /// دخول شاشة أو مجموعة عناصر.
+  static const Duration slow = Duration(milliseconds: 420);
+
+  static const Duration normal = base;
   static const Curve curve = Curves.easeOutCubic;
 
   /// لو النظام طالب تقليل الحركة، بنرجّع صفر (الحركة تخلص فورًا).

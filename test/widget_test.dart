@@ -10,8 +10,8 @@ void main() {
     await tester.pumpWidget(const ShopsApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('دليل محلات المنطقة'), findsOneWidget);
-    expect(find.text('عدد المحلات: ${shops.length}'), findsOneWidget);
+    expect(find.text('دليل المحلات'), findsOneWidget);
+    expect(find.text('${shops.length} محل'), findsOneWidget);
     expect(find.text('زومبا جيم'), findsOneWidget);
   });
 
@@ -23,7 +23,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'صيدلية');
     await tester.pumpAndSettle();
 
-    expect(find.text('عدد المحلات: 5'), findsOneWidget);
+    expect(find.text('5 محل'), findsOneWidget);
     expect(find.text('صيدلية عبد الكريم'), findsOneWidget);
   });
 
@@ -37,7 +37,7 @@ void main() {
 
     expect(find.text('كونكشن'), findsOneWidget);
     expect(find.text('دريم سات'), findsOneWidget);
-    expect(find.text('عدد المحلات: 0'), findsNothing);
+    expect(find.text('0 محل'), findsNothing);
   });
 
   testWidgets('البحث بوصف سباكة يلاقي محلات الأدوات الصحية',
@@ -49,7 +49,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('المصطفى للأدوات الصحية'), findsOneWidget);
-    expect(find.text('عدد المحلات: 0'), findsNothing);
+    expect(find.text('0 محل'), findsNothing);
   });
 
   testWidgets('البحث بكلمة غلط بيعرض رسالة مفيش نتايج',
@@ -60,8 +60,10 @@ void main() {
     await tester.enterText(find.byType(TextField), 'كورة');
     await tester.pumpAndSettle();
 
-    expect(find.text('عدد المحلات: 0'), findsOneWidget);
-    expect(find.text('مفيش نتايج مطابقة'), findsOneWidget);
+    // شاشة مفيش نتايج بقت رسالة قصيرة من غير عدّاد، فبنتأكد إنها ظاهرة
+    // وإن مفيش كارت محل اتفرز.
+    expect(find.text('مفيش نتايج'), findsOneWidget);
+    expect(find.text('زومبا جيم'), findsNothing);
   });
 
   testWidgets('الدوس على محل بيفتح شاشة التفاصيل بزرار الاتصال',
@@ -76,7 +78,7 @@ void main() {
         scrollable: find.byType(Scrollable).last);
     expect(find.text('العنوان'), findsOneWidget);
     expect(find.text('التليفون'), findsOneWidget);
-    expect(find.textContaining('اتصل بالمحل'), findsOneWidget);
+    expect(find.textContaining('اتصل'), findsOneWidget);
     expect(find.text('المسافة والوقت المتوقع'), findsOneWidget);
     expect(find.text('صورة توضيحية للقسم'), findsOneWidget);
   });
@@ -104,6 +106,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('زومبا جيم'), findsNothing);
-    expect(find.text('عدد المحلات: 0'), findsNothing);
+    expect(find.text('0 محل'), findsNothing);
   });
 }

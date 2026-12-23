@@ -6,7 +6,8 @@ import '../services/feedback.dart';
 import '../theme/app_theme.dart';
 import 'motion.dart';
 
-/// كارت زجاجي: ضباب + حدود رقيقة + لمعة داخلية + ظل متراكم.
+/// كارت: سطح واحد، حد شعرة، وظل واحد. مفيش لمعة ولا توهّج،
+/// لأن الكارت مش هو الحاجة المهمة في الشاشة.
 class GlassCard extends StatelessWidget {
   final Widget child;
   final double radius;
@@ -21,14 +22,14 @@ class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
     required this.child,
-    this.radius = 24,
-    this.padding = const EdgeInsets.all(14),
-    this.blur = 18,
+    this.radius = Radii.card,
+    this.padding = const EdgeInsets.all(Space.s),
+    this.blur = 10,
     this.borderColor,
     this.gradient,
     this.onTap,
-    this.glowColor = AppColors.neon,
-    this.glow = 0.05,
+    this.glowColor = AppColors.accent,
+    this.glow = 0,
   });
 
   @override
@@ -40,52 +41,24 @@ class GlassCard extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
         child: Container(
           decoration: BoxDecoration(
-            gradient: gradient ??
-                const LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: <Color>[Color(0x1FFFFFFF), Color(0x0BFFFFFF)],
-                ),
+            gradient: gradient ?? AppColors.cardGradient,
             borderRadius: br,
-            border: Border.all(
-              color: borderColor ?? Colors.white.withValues(alpha: 0.15),
-            ),
+            border: Border.all(color: borderColor ?? AppColors.line),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.42),
-                blurRadius: 30,
-                offset: const Offset(0, 16),
+                color: Colors.black.withValues(alpha: 0.35),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
               ),
-              BoxShadow(
-                color: glowColor.withValues(alpha: glow),
-                blurRadius: 40,
-                spreadRadius: -6,
-              ),
-            ],
-          ),
-          child: Stack(
-            children: <Widget>[
-              // لمعة رفيعة على الحرف العلوي
-              Positioned(
-                top: 0,
-                left: radius * 0.6,
-                right: radius * 0.6,
-                child: Container(
-                  height: 1,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: <Color>[
-                        Colors.white.withValues(alpha: 0),
-                        Colors.white.withValues(alpha: 0.26),
-                        Colors.white.withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
+              if (glow > 0)
+                BoxShadow(
+                  color: glowColor.withValues(alpha: glow),
+                  blurRadius: 30,
+                  spreadRadius: -8,
                 ),
-              ),
-              Padding(padding: padding, child: child),
             ],
           ),
+          child: Padding(padding: padding, child: child),
         ),
       ),
     );
@@ -103,7 +76,7 @@ class GlassCard extends StatelessWidget {
   }
 }
 
-/// هالة نيون دائرية خلفية.
+/// هالة دائرية هادية، بتتستخدم بس لو محتاجين تركيز على حاجة واحدة.
 class GlowOrb extends StatelessWidget {
   final double size;
   final Color color;
@@ -112,8 +85,8 @@ class GlowOrb extends StatelessWidget {
   const GlowOrb({
     super.key,
     required this.size,
-    this.color = AppColors.neon,
-    this.opacity = 0.22,
+    this.color = AppColors.accent,
+    this.opacity = 0.10,
   });
 
   @override
@@ -127,7 +100,7 @@ class GlowOrb extends StatelessWidget {
           gradient: RadialGradient(
             colors: <Color>[
               color.withValues(alpha: opacity),
-              color.withValues(alpha: opacity * 0.35),
+              color.withValues(alpha: opacity * 0.30),
               color.withValues(alpha: 0),
             ],
             stops: const <double>[0, 0.45, 1],
@@ -138,46 +111,37 @@ class GlowOrb extends StatelessWidget {
   }
 }
 
-/// خلفية التطبيق: تدرّج غامق + هالات.
+/// خلفية التطبيق: أرضية شبه سوداء، وضوء تركوازي واحد خفيف من فوق.
 class AppBackdrop extends StatelessWidget {
   const AppBackdrop({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return const Stack(
       children: <Widget>[
-        const Positioned.fill(
+        Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0.55, -0.85),
-                radius: 1.5,
-                colors: <Color>[
-                  AppColors.tealGlow,
-                  AppColors.deepTeal,
-                  AppColors.ink,
-                ],
-                stops: <double>[0, 0.45, 1],
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[Color(0xFF081214), AppColors.ground],
+                stops: <double>[0, 0.55],
               ),
             ),
           ),
         ),
-        const Positioned(
-          top: -120,
-          right: -80,
-          child: GlowOrb(size: 340, opacity: 0.20),
-        ),
-        const Positioned(
-          bottom: -140,
-          left: -90,
-          child: GlowOrb(size: 320, color: AppColors.cyan, opacity: 0.14),
+        Positioned(
+          top: -220,
+          right: -120,
+          child: GlowOrb(size: 420, opacity: 0.14),
         ),
       ],
     );
   }
 }
 
-/// أيقونة نشاط داخل بلاطة متدرّجة (بديل لطيف لما مفيش صورة).
+/// أيقونة نشاط داخل بلاطة هادية (بديل لما مفيش صورة).
 class CategoryGlyph extends StatelessWidget {
   final IconData icon;
   final double size;
@@ -191,29 +155,15 @@ class CategoryGlyph extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: <Color>[
-            AppColors.neon.withValues(alpha: 0.28),
-            AppColors.cyan.withValues(alpha: 0.12),
-          ],
-        ),
-        border: Border.all(color: AppColors.neon.withValues(alpha: 0.35)),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: AppColors.neon.withValues(alpha: 0.18),
-            blurRadius: 18,
-            spreadRadius: 1,
-          ),
-        ],
+        color: AppColors.surfaceHigh,
+        border: Border.all(color: AppColors.line),
       ),
-      child: Icon(icon, size: size * 0.5, color: AppColors.neon),
+      child: Icon(icon, size: size * 0.46, color: AppColors.accentMuted),
     );
   }
 }
 
-/// عنوان قسم بخط نيون صغير.
+/// عنوان قسم: ملصق صغير + خط شعرة. من غير أشرطة ولا توهّج.
 class SectionLabel extends StatelessWidget {
   final String text;
   final Widget? trailing;
@@ -222,39 +172,27 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Container(
-          width: 4,
-          height: 18,
-          decoration: BoxDecoration(
-            gradient: AppColors.neonGradient,
-            borderRadius: BorderRadius.circular(4),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: AppColors.neon.withValues(alpha: 0.5),
-                blurRadius: 10,
-              ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Text(text, style: AppType.micro),
+              const Spacer(),
+              ?trailing,
             ],
           ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          text,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: AppColors.text,
-          ),
-        ),
-        const Spacer(),
-        ?trailing,
-      ],
+          const SizedBox(height: Space.xs),
+          const Divider(height: 1, thickness: 1, color: AppColors.line),
+        ],
+      ),
     );
   }
 }
 
-/// ظهور متدرّج لعناصر القائمة.
+/// ظهور متدرّج لعناصر القائمة: مسافة 10 بكسل و260 مللي، مش أكتر.
 class Appear extends StatefulWidget {
   final Widget child;
   final int index;
@@ -264,18 +202,17 @@ class Appear extends StatefulWidget {
     super.key,
     required this.child,
     required this.index,
-    this.step = const Duration(milliseconds: 55),
+    this.step = const Duration(milliseconds: 35),
   });
 
   @override
   State<Appear> createState() => _AppearState();
 }
 
-class _AppearState extends State<Appear>
-    with SingleTickerProviderStateMixin {
+class _AppearState extends State<Appear> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 420),
+    duration: Motion.base,
   );
 
   @override
@@ -287,7 +224,7 @@ class _AppearState extends State<Appear>
         _c.value = 1;
         return;
       }
-      Future<void>.delayed(widget.step * widget.index.clamp(0, 10), () {
+      Future<void>.delayed(widget.step * widget.index.clamp(0, 8), () {
         if (mounted) _c.forward();
       });
     });
@@ -307,13 +244,10 @@ class _AppearState extends State<Appear>
       opacity: curve,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0, 0.16),
+          begin: const Offset(0, 0.045),
           end: Offset.zero,
         ).animate(curve),
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.985, end: 1).animate(curve),
-          child: widget.child,
-        ),
+        child: widget.child,
       ),
     );
   }
@@ -336,9 +270,7 @@ class Reveal extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
-      duration: Motion.reduced(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 460),
+      duration: Motion.reduced(context) ? Duration.zero : Motion.slow,
       curve: Interval(
         (delay.inMilliseconds / 620).clamp(0.0, 0.8),
         1,
@@ -348,7 +280,7 @@ class Reveal extends StatelessWidget {
         return Opacity(
           opacity: t,
           child: Transform.translate(
-            offset: Offset(from.dx * (1 - t) * 40, from.dy * (1 - t) * 40),
+            offset: Offset(from.dx * (1 - t) * 24, from.dy * (1 - t) * 24),
             child: c,
           ),
         );
