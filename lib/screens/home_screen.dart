@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../data/shops_data.dart';
 import '../models/shop.dart';
 import '../services/location_service.dart';
+import '../services/search_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass.dart';
 import '../widgets/neon_nav_bar.dart';
 import '../widgets/shop_thumb.dart';
 import 'about_screen.dart';
+import 'assistant_screen.dart';
 import 'shop_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -25,48 +27,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedCategory = 'الكل';
   int tab = 0;
 
-  static const Set<String> _stopWords = <String>{
-    'انا', 'عايز', 'عاوزه', 'عايزه', 'محتاج', 'محتاجه', 'فين',
-    'اقرب', 'محل', 'محلات', 'مكان', 'في', 'من', 'علي', 'على',
-    'عن', 'اللي', 'مثلا', 'ممكن', 'هل', 'بيبيع', 'بتبيع',
-    'للبيع', 'عاوز',
-  };
-
-  static const Map<String, List<String>> _searchSynonyms = <String, List<String>>{
-    'دش': <String>['رسيفر', 'ريسيفر', 'طبق', 'اقمار صناعيه', 'ستالايت', 'تركيب دش'],
-    'رسيفر': <String>['دش', 'ريسيفر', 'قنوات فضائيه', 'ستالايت'],
-    'ريسيفر': <String>['دش', 'رسيفر', 'قنوات فضائيه', 'ستالايت'],
-    'طبق': <String>['دش', 'اطباق دش', 'اقمار صناعيه'],
-    'ستالايت': <String>['دش', 'ريسيفر', 'اقمار صناعيه'],
-    'تركيب': <String>['تركيب دش', 'تركيبات', 'صيانه'],
-    'صيانه': <String>['تصليح', 'اصلاح', 'خدمه صيانه'],
-    'تصليح': <String>['صيانه', 'اصلاح'],
-    'سباكه': <String>['ادوات صحيه', 'حنفيات', 'مواسير', 'خلاطات'],
-    'حنفيه': <String>['حنفيات', 'خلاطات', 'سباكه'],
-    'مواسير': <String>['سباكه', 'ادوات صحيه'],
-    'كمبيوتر': <String>['لابتوب', 'لاب توب', 'صيانه كمبيوتر', 'قطع غيار'],
-    'لاب': <String>['لابتوب', 'كمبيوتر', 'لاب توب'],
-    'لابتوب': <String>['كمبيوتر', 'لاب توب', 'صيانه لابتوب'],
-    'مكتبه': <String>['كتب', 'ادوات مكتبيه', 'طباعه', 'تصوير'],
-    'طباعه': <String>['تصوير', 'مكتبه', 'مستندات'],
-    'تصوير': <String>['طباعه', 'مكتبه', 'مستندات'],
-    'موبايل': <String>['محمول', 'هواتف', 'موبايلات', 'اكسسوارات'],
-    'محمول': <String>['موبايل', 'هواتف', 'موبايلات'],
-    'شاحن': <String>['اكسسوارات', 'موبايلات'],
-    'سماعه': <String>['اكسسوارات', 'موبايلات'],
-    'ثلاجه': <String>['اجهزه كهربائيه', 'اجهزه منزليه'],
-    'غساله': <String>['اجهزه كهربائيه', 'اجهزه منزليه'],
-    'شاشه': <String>['تلفزيون', 'اجهزه كهربائيه', 'الكترونيات'],
-    'تلفزيون': <String>['شاشات', 'اجهزه كهربائيه', 'الكترونيات'],
-    'بقاله': <String>['سوبر ماركت', 'مواد غذائيه'],
-    'سوبر': <String>['سوبر ماركت', 'بقاله', 'مواد غذائيه'],
-    'منظفات': <String>['سوبر ماركت', 'مواد غذائيه', 'ادوات منزليه'],
-    'كاوتش': <String>['اطارات', 'بطاريات', 'جنوط'],
-    'اطارات': <String>['كاوتش', 'بطاريات', 'جنوط'],
-    'بطاريات': <String>['كاوتش', 'اطارات'],
-    'احذيه': <String>['شنط', 'ملابس'],
-  };
-
   @override
   void initState() {
     super.initState();
@@ -80,66 +40,11 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  String cleanText(String text) {
-    return text
-        .toLowerCase()
-        .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '')
-        .replaceAll('أ', 'ا')
-        .replaceAll('إ', 'ا')
-        .replaceAll('آ', 'ا')
-        .replaceAll('ؤ', 'و')
-        .replaceAll('ئ', 'ي')
-        .replaceAll('ة', 'ه')
-        .replaceAll('ى', 'ي')
-        .replaceAll(RegExp(r'[^a-z0-9\u0600-\u06FF\s]'), ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-  }
-
-  bool _wordMatches(String searchableText, String word) {
-    if (searchableText.contains(word)) {
-      return true;
-    }
-    final List<String> alternatives = _searchSynonyms[word] ?? const <String>[];
-    return alternatives.any(
-      (String alternative) => searchableText.contains(cleanText(alternative)),
-    );
-  }
-
-  bool _shopMatchesQuery(Shop shop, String query) {
-    final String normalizedQuery = cleanText(query);
-    if (normalizedQuery.isEmpty) {
-      return true;
-    }
-
-    final String searchableText = cleanText(<String>[
-      shop.name,
-      shop.category,
-      shop.address,
-      shop.description,
-      shop.keywords.join(' '),
-    ].join(' '));
-
-    final List<String> words = normalizedQuery
-        .split(' ')
-        .map((String word) =>
-            word.startsWith('و') && word.length > 3 ? word.substring(1) : word)
-        .where((String word) =>
-            word.length > 1 && !_stopWords.contains(word))
-        .toList();
-
-    if (words.isEmpty) {
-      return searchableText.contains(normalizedQuery);
-    }
-
-    return words.every((String word) => _wordMatches(searchableText, word));
-  }
-
   List<Shop> getFilteredShops() {
     return shops.where((Shop shop) {
       final bool sameCategory =
           selectedCategory == 'الكل' || shop.category == selectedCategory;
-      final bool matchesSearch = _shopMatchesQuery(shop, searchText);
+      final bool matchesSearch = SearchService.matches(shop, searchText);
       return sameCategory && matchesSearch;
     }).toList();
   }
@@ -196,8 +101,11 @@ class _HomeScreenState extends State<HomeScreen> {
         index: tab,
         onSelect: (int i) => setState(() => tab = i),
         onCenterTap: () {
-          setState(() => tab = 0);
-          searchFocus.requestFocus();
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const AssistantScreen(),
+            ),
+          );
         },
         items: const <NavItem>[
           NavItem(Icons.home_rounded, 'الرئيسية'),

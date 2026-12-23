@@ -1,0 +1,485 @@
+import 'package:flutter/material.dart';
+
+import '../data/shops_data.dart';
+import '../models/shop.dart';
+import '../services/location_service.dart';
+import '../services/feedback.dart';
+import '../services/search_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/glass.dart';
+import '../widgets/motion.dart';
+import '../widgets/shop_thumb.dart';
+import 'shop_details_screen.dart';
+
+class _Turn {
+  final String user;
+  final String reply;
+  final List<Shop> results;
+  const _Turn({required this.user, required this.reply, required this.results});
+}
+
+/// مساعد أوفلاين: بيقرا الكلام ويرد من البيانات اللي جوّه التطبيق بس.
+/// مش AI، ومفيش أي طلب شبكة. بيفهم أسماء الأماكن والأقسام وكلمات الوصف والمسافة،
+/// وباقي الكلام بيرد عليه بصراحة إنه مش فاهمه.
+class AssistantScreen extends StatefulWidget {
+  const AssistantScreen({super.key});
+
+  @override
+  State<AssistantScreen> createState() => _AssistantScreenState();
+}
+
+class _AssistantScreenState extends State<AssistantScreen> {
+  final TextEditingController _controller = TextEditingController();
+  final List<_Turn> _turns = <_Turn>[];
+  bool _thinking = false;
+
+  static const List<String> _examples = <String>[
+    'أقرب صيدلية',
+    'مطاعم في فيصل',
+    'كافيه قريب',
+    'دش ورسيفرات',
+    'محتاج محل موبايلات',
+  ];
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _ask(String raw) async {
+    final String q = raw.trim();
+    if (q.isEmpty) {
+      return;
+    }
+    UiFeedback.tap();
+    setState(() => _thinking = true);
+    final _Turn turn = _answer(q);
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _turns.add(turn);
+      _controller.clear();
+      _thinking = false;
+    });
+  }
+
+  _Turn _answer(String q) {
+    final String norm = SearchService.clean(q);
+    final bool wantsNear =
+        RegExp(r'اقرب|قريب|جنبي|حولي|قريبه').hasMatch(norm);
+    final String? cat = SearchService.categoryIn(q);
+
+    List<Shop> results = SearchService.search(q);
+    if (results.isEmpty && cat != null) {
+      results = shops.where((Shop s) => s.category == cat).toList();
+    }
+    if (wantsNear) {
+      final LatLng? origin = LocationService.device.value;
+      if (origin != null) {
+        results = List<Shop>.of(results)
+          ..sort((Shop a, Shop b) {
+            final double da = (a.lat != null && a.lng != null)
+                ? LocationService.distanceKm(origin, LatLng(a.lat!, a.lng!))
+                : double.infinity;
+            final double db = (b.lat != null && b.lng != null)
+                ? LocationService.distanceKm(origin, LatLng(b.lat!, b.lng!))
+                : double.infinity;
+            return da.compareTo(db);
+          });
+      }
+    }
+
+    final int total = results.length;
+    final List<Shop> shown = results.take(6).toList();
+
+    String reply;
+    if (total == 0) {
+      reply = 'مش لاقي حاجة بالكلام ده. جرّب كلمة قسم زي "صيدلية" أو "كافيه"، '
+          'أو اسم محل، أو كلمة من الوصف زي "دش" أو "لابتوب".';
+    } else if (total == 1) {
+      reply = 'لقيت مكان واحد.';
+    } else {
+      reply = 'لقيت $total مكان${wantsNear && LocationService.device.value != null ? '، مرتبين بالأقرب' : ''}.'
+          '${total > shown.length ? ' دول أول ${shown.length}.' : ''}';
+    }
+
+    return _Turn(user: q, reply: reply, results: shown);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.ink,
+      body: Stack(
+        children: <Widget>[
+          const AppBackdrop(),
+          SafeArea(
+            child: Column(
+              children: <Widget>[
+                _buildHeader(context),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+                    children: <Widget>[
+                      _buildIntro(),
+                      ..._turns.map((_Turn t) => Reveal(child: _buildTurn(t))),
+                      if (_turns.isEmpty) _buildExamples(),
+                      if (_thinking) _buildThinking(),
+                    ],
+                  ),
+                ),
+                _buildInput(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
+      child: Row(
+        children: <Widget>[
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(),
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.06),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+              ),
+              child: const Icon(Icons.arrow_forward_rounded,
+                  size: 18, color: AppColors.text),
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'مساعد الدليل',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.text,
+                  ),
+                ),
+                Text(
+                  'مساعد ذكي شغال أوفلاين',
+                  style: TextStyle(fontSize: 11, color: AppColors.cyan),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIntro() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(
+        radius: 20,
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Text(
+              'بيفهم: اسم محل أو جزء منه، كلمة قسم (صيدلية، كافيه، مطعم...)، '
+              'كلمات من الوصف زي "دش" أو "لابتوب"، وكلمة "أقرب" عشان يرتب بالمسافة.',
+              style: TextStyle(fontSize: 11.5, color: AppColors.text, height: 1.6),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'مش بيفهم: أسئلة مفتوحة أو كلام عام، والمواعيد وأسعار الخدمات مش موجودة في الدليل أصلًا.',
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.muted.withValues(alpha: 0.95),
+                height: 1.6,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExamples() {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: _examples.map((String e) {
+        return GestureDetector(
+          onTap: () => _ask(e),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+            ),
+            child: Text(
+              e,
+              style: const TextStyle(fontSize: 12, color: AppColors.text),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildTurn(_Turn turn) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 8, top: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              gradient: AppColors.neonGradient,
+              borderRadius: const BorderRadius.only(
+                topRight: Radius.circular(18),
+                topLeft: Radius.circular(18),
+                bottomLeft: Radius.circular(18),
+                bottomRight: Radius.circular(4),
+              ),
+            ),
+            child: Text(
+              turn.user,
+              style: const TextStyle(
+                fontSize: 13,
+                color: Color(0xFF04211F),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              borderRadius: const BorderRadius.only(
+                topRight: Radius.circular(18),
+                topLeft: Radius.circular(18),
+                bottomLeft: Radius.circular(4),
+                bottomRight: Radius.circular(18),
+              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+            ),
+            child: _Typewriter(turn.reply),
+          ),
+        ),
+        ...turn.results.map((Shop s) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: GlassCard(
+              radius: 18,
+              padding: const EdgeInsets.all(9),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ShopDetailsScreen(shop: s),
+                  ),
+                );
+              },
+              child: Row(
+                children: <Widget>[
+                  ShopThumb(shop: s, size: 46, radius: 12),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          s.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.text,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${s.category} • ${s.address}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_left_rounded,
+                      size: 16, color: AppColors.muted),
+                ],
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 4),
+      ],
+    );
+  }
+
+  Widget _buildThinking() {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+        ),
+        child: const _Dots(),
+      ),
+    );
+  }
+
+  Widget _buildInput() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 6, 18, 14),
+      child: GlassCard(
+        radius: 26,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: TextField(
+                controller: _controller,
+                style: const TextStyle(color: AppColors.text, fontSize: 13),
+                cursorColor: AppColors.neon,
+                textInputAction: TextInputAction.send,
+                onChanged: (_) => UiFeedback.key(),
+                onSubmitted: _ask,
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  hintText: 'اسأل عن مكان... مثال: أقرب صيدلية',
+                  hintStyle: TextStyle(color: AppColors.muted, fontSize: 12.5),
+                ),
+              ),
+            ),
+            GestureDetector(
+              onTap: () => _ask(_controller.text),
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: AppColors.neonGradient,
+                ),
+                child: const Icon(Icons.send_rounded,
+                    size: 18, color: Color(0xFF04211F)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+/// ظهور تدريجي للنص: بيبدأ فورًا وبسرعة قصيرة، مش تأخير.
+class _Typewriter extends StatelessWidget {
+  final String text;
+  const _Typewriter(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: Motion.reduced(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 320),
+      curve: Curves.easeOut,
+      builder: (BuildContext context, double t, Widget? _) {
+        final int n = (text.length * t).round().clamp(0, text.length);
+        return Text(
+          text.substring(0, n),
+          style: const TextStyle(
+            fontSize: 12.5,
+            color: AppColors.text,
+            height: 1.6,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// نقط بتبض ببطء وقت ما الرد بيتجهز.
+class _Dots extends StatefulWidget {
+  const _Dots();
+
+  @override
+  State<_Dots> createState() => _DotsState();
+}
+
+class _DotsState extends State<_Dots> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (!Motion.reduced(context)) {
+      _c.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (BuildContext context, Widget? _) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: List<Widget>.generate(3, (int i) {
+            final double phase = (_c.value + i * 0.22) % 1.0;
+            final double a =
+                0.35 + 0.65 * (1 - (phase - 0.5).abs() * 2).clamp(0.0, 1.0);
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.neon.withValues(alpha: a),
+                ),
+              ),
+            );
+          }),
+        );
+      },
+    );
+  }
+}

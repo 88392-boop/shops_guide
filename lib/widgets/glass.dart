@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'motion.dart';
 
 /// كارت زجاجي: ضباب + حدود رقيقة + لمعة داخلية + ظل متراكم.
 class GlassCard extends StatelessWidget {
@@ -271,16 +272,21 @@ class _AppearState extends State<Appear>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 520),
+    duration: const Duration(milliseconds: 420),
   );
 
   @override
   void initState() {
     super.initState();
-    Future<void>.delayed(widget.step * widget.index.clamp(0, 10), () {
-      if (mounted) {
-        _c.forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (Motion.reduced(context)) {
+        _c.value = 1;
+        return;
       }
+      Future<void>.delayed(widget.step * widget.index.clamp(0, 10), () {
+        if (mounted) _c.forward();
+      });
     });
   }
 
@@ -293,7 +299,7 @@ class _AppearState extends State<Appear>
   @override
   Widget build(BuildContext context) {
     final CurvedAnimation curve =
-        CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+        CurvedAnimation(parent: _c, curve: Motion.curve);
     return FadeTransition(
       opacity: curve,
       child: SlideTransition(
@@ -327,11 +333,13 @@ class Reveal extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 620),
+      duration: Motion.reduced(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 460),
       curve: Interval(
         (delay.inMilliseconds / 620).clamp(0.0, 0.8),
         1,
-        curve: Curves.easeOutCubic,
+        curve: Motion.curve,
       ),
       builder: (BuildContext context, double t, Widget? c) {
         return Opacity(

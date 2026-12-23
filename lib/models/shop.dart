@@ -13,12 +13,21 @@ class Shop {
   // أو 'street' (نقطة الشارع المشتركة بين أكتر من محل، فالمسافة أخشن).
   final String geoLevel;
 
+  // حالة بيانات الاتصال: ok / noPhone / shortPhone / noAddress.
+  // ده فحص داخلي لاتساق البيانات، مش تأكيد إن المحل شغال.
+  final String contactStatus;
+
   // بيانات إضافية للبحث الذكي والتفاصيل.
   final String description;
   final List<String> keywords;
   final String? imageUrl;
   final String? imageNote;
   final String? sourceUrl;
+
+  // روابط اختيارية بتظهر كأزرار قابلة للدوس لما تكون موجودة بس.
+  final String? facebookUrl;
+  final String? websiteUrl;
+
 
   const Shop({
     required this.name,
@@ -30,10 +39,13 @@ class Shop {
     this.lat,
     this.lng,
     this.geoLevel = 'address',
+    this.contactStatus = 'ok',
     this.description = '',
     this.keywords = const [],
     this.imageUrl,
     this.imageNote,
     this.sourceUrl,
+    this.facebookUrl,
+    this.websiteUrl,
   });
 }

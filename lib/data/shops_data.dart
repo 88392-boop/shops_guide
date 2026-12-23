@@ -223,6 +223,7 @@ const List<Shop> shops = [
     category: 'كافيه',
     address: 'شارع فيصل',
     phone: '',
+    contactStatus: 'noPhone',
     // إحداثيات تقريبية من العنوان (Nominatim)
     lat: 29.990195,
     lng: 31.134804,
@@ -235,6 +236,7 @@ const List<Shop> shops = [
     category: 'كافيه',
     address: 'ش كعابيش، الهرم',
     phone: '',
+    contactStatus: 'noPhone',
     hours: '',
     rating: 0,
   ),
@@ -266,6 +268,7 @@ const List<Shop> shops = [
     category: 'سوبر ماركت',
     address: '٩ ش فيصل، بجوار برج الأطباء',
     phone: '19225',
+    contactStatus: 'shortPhone',
     // إحداثيات تقريبية من العنوان (Nominatim)
     lat: 29.990195,
     lng: 31.134804,
@@ -308,6 +311,7 @@ const List<Shop> shops = [
     category: 'مخبز',
     address: 'شارع الهرم',
     phone: '',
+    contactStatus: 'noPhone',
     // إحداثيات تقريبية من العنوان (Nominatim)
     lat: 30.003187,
     lng: 31.185263,
@@ -331,6 +335,7 @@ const List<Shop> shops = [
     category: 'موبايلات',
     address: '٧ ش المنشية، الطالبية، فيصل',
     phone: '',
+    contactStatus: 'noPhone',
     // إحداثيات تقريبية من العنوان (Nominatim)
     lat: 30.002949,
     lng: 31.158192,
@@ -405,6 +410,7 @@ const List<Shop> shops = [
     category: 'ميكانيكي',
     address: '١٣١ ش العروبة، من عثمان محرم، الطالبية، الهرم',
     phone: '',
+    contactStatus: 'noPhone',
     // إحداثيات تقريبية من العنوان (Nominatim)
     lat: 29.98495,
     lng: 31.167009,
@@ -653,6 +659,7 @@ const List<Shop> shops = [
     sourceUrl: 'https://dalil140.com/category/ar/housewares-products/giza/faisal'),
   Shop(name: 'سنتر عجايب', category: 'أدوات منزلية',
     address: '٦ شارع المنشية، الطوابق، فيصل', phone: '',
+    contactStatus: 'noPhone',
     // إحداثيات تقريبية من العنوان (Nominatim)
     lat: 30.002949,
     lng: 31.158192,
@@ -922,6 +929,7 @@ const List<Shop> shops = [
     keywords: ['سوبر ماركت', 'بقالة', 'مواد غذائية', 'جبن', 'ألبان', 'منظفات']),
   Shop(name: 'كارفور ماركت - الهرم', category: 'سوبر ماركت',
     address: 'شارع محمود سامي، الدور الأرضي، بيراميدز مول، الهرم، الجيزة', phone: '',
+    contactStatus: 'noPhone',
     hours: '', rating: 4.0, description: 'سوبر ماركت ومواد غذائية واحتياجات منزلية.',
     keywords: ['سوبر ماركت', 'هايبر ماركت', 'مواد غذائية', 'بقالة', 'منظفات']),
   Shop(name: 'بي تك - فرع الهرم', category: 'أجهزة كهربائية',
@@ -1014,3 +1022,15 @@ IconData iconForCategory(String category) {
       return Icons.store;
   }
 }
+
+
+/// رقم ثابت لكل محل بترتيبه في القايمة، بيستخدم لربط ملف الصوت بالمنشور.
+String shopAudioId(Shop shop) {
+  final int i = shops.indexOf(shop);
+  return 'shop-${(i + 1).toString().padLeft(2, '0')}';
+}
+
+/// الأقسام اللي الحجز المسبق بالتليفون منطقي فيها (مطعم/كافيه/جيم/حلاق).
+/// دي قاعدة على نوع النشاط، مش بيانات حجز حقيقية من المحل.
+bool shopAcceptsBooking(Shop shop) =>
+    const <String>{'مطعم', 'كافيه', 'جيم', 'حلاق'}.contains(shop.category);

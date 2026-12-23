@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../services/feedback.dart';
 import '../theme/app_theme.dart';
 
 class NavItem {
@@ -157,7 +158,10 @@ class _NeonNavBarState extends State<NeonNavBar>
                                 borderRadius: BorderRadius.circular(24),
                                 splashColor: Colors.transparent,
                                 highlightColor: Colors.transparent,
-                                onTap: () => widget.onSelect(i),
+                                onTap: () {
+                                  UiFeedback.tap();
+                                  widget.onSelect(i);
+                                },
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: <Widget>[
@@ -311,7 +315,10 @@ class _CenterButtonState extends State<_CenterButton> {
       onTapDown: (_) => setState(() => _scale = 0.93),
       onTapUp: (_) => setState(() => _scale = 1),
       onTapCancel: () => setState(() => _scale = 1),
-      onTap: widget.onTap,
+      onTap: () {
+        UiFeedback.tap();
+        widget.onTap();
+      },
       child: AnimatedScale(
         scale: _scale,
         duration: const Duration(milliseconds: 150),

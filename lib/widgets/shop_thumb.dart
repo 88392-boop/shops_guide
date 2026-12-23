@@ -21,7 +21,7 @@ class ShopThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? asset = imageForCategory(shop.category);
+    final String? asset = imageForShop(shop);
     final Widget fallback = Center(
       child: CategoryGlyph(
         icon: iconForCategory(shop.category),

@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -6,9 +8,13 @@ import '../data/category_images.dart';
 import '../data/shops_data.dart';
 import '../models/shop.dart';
 import '../services/location_service.dart';
+import '../services/feedback.dart';
+import '../services/sound_settings.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass.dart';
 import '../widgets/shop_thumb.dart';
+import '../widgets/bearing_map.dart';
+import '../widgets/sound_card.dart';
 
 class ShopDetailsScreen extends StatelessWidget {
   final Shop shop;
@@ -16,6 +22,7 @@ class ShopDetailsScreen extends StatelessWidget {
   const ShopDetailsScreen({super.key, required this.shop});
 
   Future<void> _call(BuildContext context) async {
+    UiFeedback.tap();
     final Uri uri = Uri(scheme: 'tel', path: shop.phone);
     try {
       final bool ok = await launchUrl(uri);
@@ -34,12 +41,12 @@ class ShopDetailsScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _openMap(BuildContext context) async {
+  Future<void> _openDirections(BuildContext context) async {
     if (shop.lat == null || shop.lng == null) {
       return;
     }
     final Uri uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=${shop.lat},${shop.lng}',
+      'https://www.google.com/maps/dir/?api=1&destination=${shop.lat},${shop.lng}',
     );
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -50,6 +57,52 @@ class ShopDetailsScreen extends StatelessWidget {
         );
       }
     }
+  }
+
+  Future<void> _openLink(BuildContext context, String url) async {
+    try {
+      final bool ok = await launchUrl(Uri.parse(url),
+          mode: LaunchMode.externalApplication);
+      if (!ok) {
+        throw StateError('failed');
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('مش قادر أفتح الرابط ده')),
+        );
+      }
+    }
+  }
+
+  Widget _buildBookingButton(BuildContext context) {
+    return GestureDetector(
+      onTap: () => _call(context),
+      child: Container(
+        height: 58,
+        decoration: BoxDecoration(
+          color: AppColors.cyan.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: AppColors.cyan.withValues(alpha: 0.45)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            const Icon(Icons.event_available_rounded,
+                color: AppColors.cyan, size: 22),
+            const SizedBox(width: 10),
+            Text(
+              'احجز بالتليفون · ${shop.phone}',
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppColors.cyan,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _copy(BuildContext context, String value, String label) {
@@ -107,6 +160,11 @@ class ShopDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Reveal(
+                delay: const Duration(milliseconds: 200),
+                child: SoundCard(shopId: shopAudioId(shop)),
+              ),
+              const SizedBox(height: 16),
+              Reveal(
                 delay: const Duration(milliseconds: 230),
                 child: _buildInfoCard(context),
               ),
@@ -117,15 +175,37 @@ class ShopDetailsScreen extends StatelessWidget {
                   child: _buildAboutCard(),
                 ),
               ],
+              if (shopAcceptsBooking(shop) && shop.phone.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 16),
+                _buildBookingButton(context),
+              ],
               const SizedBox(height: 16),
               _buildSourceCard(),
               const SizedBox(height: 16),
+              _buildVerification(),
+              const SizedBox(height: 12),
               _buildDisclaimer(),
             ],
           ),
           Positioned(
             top: MediaQuery.of(context).padding.top + 22,
             right: 32,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: SoundSettings.muted,
+              builder: (BuildContext context, bool muted, Widget? _) {
+                return _CircleButton(
+                  icon: muted
+                      ? Icons.volume_off_rounded
+                      : Icons.volume_up_rounded,
+                  active: muted,
+                  onTap: SoundSettings.toggle,
+                );
+              },
+            ),
+          ),
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 22,
+            right: 82,
             child: _CircleButton(
               icon: Icons.arrow_forward_rounded,
               onTap: () => Navigator.of(context).pop(),
@@ -137,7 +217,7 @@ class ShopDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
-    final String? asset = imageForCategory(shop.category);
+    final String? asset = imageForShop(shop);
     return Padding(
       padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top + 6),
       child: SizedBox(
@@ -149,6 +229,35 @@ class ShopDetailsScreen extends StatelessWidget {
             children: <Widget>[
               Hero(
                 tag: 'shop-image-${shop.name}',
+                flightShuttleBuilder: (
+                  BuildContext ctx,
+                  Animation<double> animation,
+                  HeroFlightDirection dir,
+                  BuildContext fromCtx,
+                  BuildContext toCtx,
+                ) {
+                  final Hero hero = (dir == HeroFlightDirection.push
+                      ? toCtx.widget
+                      : fromCtx.widget) as Hero;
+                  final CurvedAnimation curve = CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeInOutCubic,
+                  );
+                  return AnimatedBuilder(
+                    animation: curve,
+                    builder: (BuildContext c, Widget? child) {
+                      final double radius = lerpDouble(18, 30, curve.value) ?? 24;
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(radius),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: FadeTransition(opacity: curve, child: child),
+                        ),
+                      );
+                    },
+                    child: hero.child,
+                  );
+                },
                 child: asset == null
                     ? Container(
                         decoration: const BoxDecoration(
@@ -279,6 +388,7 @@ class ShopDetailsScreen extends StatelessWidget {
   Widget _buildDistanceCard(
       BuildContext context, double? km, int? minutes, bool hasCoords) {
     final bool hasDistance = km != null && minutes != null;
+    final LatLng? origin = LocationService.device.value;
 
     return GlassCard(
       radius: 24,
@@ -347,7 +457,14 @@ class ShopDetailsScreen extends StatelessWidget {
               ],
             ),
           if (hasDistance) ...<Widget>[
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
+            if (origin != null && shop.lat != null && shop.lng != null)
+              BearingMap(
+                from: origin,
+                to: LatLng(shop.lat!, shop.lng!),
+                km: km,
+              ),
+            const SizedBox(height: 4),
             Text(
               shop.geoLevel == 'street'
                   ? 'الإحداثيات نقطة على الشارع مش العقار بالظبط، فالمسافة تقديرية. '
@@ -364,13 +481,13 @@ class ShopDetailsScreen extends StatelessWidget {
           if (hasCoords) ...<Widget>[
             const SizedBox(height: 10),
             GestureDetector(
-              onTap: () => _openMap(context),
+              onTap: () => _openDirections(context),
               child: Row(
                 children: <Widget>[
                   const Icon(Icons.map_outlined, size: 15, color: AppColors.cyan),
                   const SizedBox(width: 6),
                   const Text(
-                    'افتح المكان على خرائط جوجل',
+                    'الاتجاهات على خرائط جوجل',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.cyan,
@@ -452,6 +569,35 @@ class ShopDetailsScreen extends StatelessWidget {
               onCopy: () => _copy(context, shop.phone, 'الرقم'),
             ),
           ],
+          if (shop.facebookUrl != null || shop.websiteUrl != null) ...<Widget>[
+            const _Divider(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: <Widget>[
+                  const Icon(Icons.link_rounded, size: 18, color: AppColors.neon),
+                  const SizedBox(width: 10),
+                  const Text('روابط المحل',
+                      style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  const Spacer(),
+                  if (shop.facebookUrl != null)
+                    _LinkPill(
+                      icon: Icons.facebook_rounded,
+                      label: 'فيسبوك',
+                      onTap: () => _openLink(context, shop.facebookUrl!),
+                    ),
+                  if (shop.facebookUrl != null && shop.websiteUrl != null)
+                    const SizedBox(width: 8),
+                  if (shop.websiteUrl != null)
+                    _LinkPill(
+                      icon: Icons.public_rounded,
+                      label: 'الموقع',
+                      onTap: () => _openLink(context, shop.websiteUrl!),
+                    ),
+                ],
+              ),
+            ),
+          ],
           if (shop.hours.isNotEmpty) ...<Widget>[
             const _Divider(),
             _InfoRow(
@@ -526,6 +672,30 @@ class ShopDetailsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildVerification() {
+    if (shop.contactStatus == 'ok') {
+      return const SizedBox.shrink();
+    }
+    return Row(
+      children: <Widget>[
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          decoration: BoxDecoration(
+            color: AppColors.amber.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.amber.withValues(alpha: 0.30)),
+          ),
+          child: Text(
+            shop.contactStatus == 'shortPhone'
+                ? 'رقم مختصر، اتأكد منه'
+                : 'مفيش رقم تليفون',
+            style: const TextStyle(fontSize: 10, color: AppColors.amber),
+          ),
+        ),
+      ],
     );
   }
 
@@ -647,6 +817,38 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
+class _LinkPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _LinkPill({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: AppColors.neon.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: AppColors.neon.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(icon, size: 13, color: AppColors.neon),
+            const SizedBox(width: 5),
+            Text(label,
+                style: const TextStyle(fontSize: 11, color: AppColors.neon)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Divider extends StatelessWidget {
   const _Divider();
 
@@ -664,8 +866,13 @@ class _Divider extends StatelessWidget {
 class _CircleButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
+  final bool active;
 
-  const _CircleButton({required this.icon, required this.onTap});
+  const _CircleButton({
+    required this.icon,
+    required this.onTap,
+    this.active = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -676,10 +883,20 @@ class _CircleButton extends StatelessWidget {
         height: 40,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.black.withValues(alpha: 0.45),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+          color: active
+              ? AppColors.neon.withValues(alpha: 0.22)
+              : Colors.black.withValues(alpha: 0.45),
+          border: Border.all(
+            color: active
+                ? AppColors.neon.withValues(alpha: 0.7)
+                : Colors.white.withValues(alpha: 0.18),
+          ),
         ),
-        child: Icon(icon, size: 18, color: AppColors.text),
+        child: Icon(
+          icon,
+          size: 18,
+          color: active ? AppColors.neon : AppColors.text,
+        ),
       ),
     );
   }

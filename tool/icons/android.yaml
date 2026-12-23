@@ -2,6 +2,6 @@ flutter_launcher_icons:
   android: "ic_launcher"
   image_path: "assets/icon/shops_guide_icon.png"
   min_sdk_android: 24
-  adaptive_icon_background: "#063D43"
+  adaptive_icon_background: "#07201F"
   adaptive_icon_foreground: "assets/icon/shops_guide_icon.png"
   adaptive_icon_foreground_inset: 12

@@ -72,6 +72,8 @@ void main() {
     await tester.tap(find.text('زومبا جيم'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('العنوان'), 250,
+        scrollable: find.byType(Scrollable).last);
     expect(find.text('العنوان'), findsOneWidget);
     expect(find.text('التليفون'), findsOneWidget);
     expect(find.textContaining('اتصل بالمحل'), findsOneWidget);

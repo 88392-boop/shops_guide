@@ -1,15 +1,60 @@
 # تراخيص الصور
 
-الصور دي صور توضيحية لكل قسم (مش صور المحلات نفسها)، كلها من Wikimedia Commons
-بتراخيص حرة. الجدول ده بيوضح الملف والمصدر والترخيص.
+صور توضيحية لكل قسم (مش صور المحلات نفسها)، من Wikimedia Commons بتراخيص حرة.
 
-| الملف | القسم | الملف على Commons | الترخيص | المصدر |
-|---|---|---|---|---|
-| `pharmacy.jpg` | صيدلية | File:Castellon Pharmacy New Orleans Empty Shelves where TP and Wipes were.jpg | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Castellon_Pharmacy_New_Orleans_Empty_Shelves_where_TP_and_Wipes_were.jpg |
-| `barber.jpg` | حلاق | File:Barbershop, Mankato, Minnesota - DPLA - 3f7ceb249cdeddec966be439fdb3a7fb.jpg | Public domain | https://commons.wikimedia.org/wiki/File:Barbershop,_Mankato,_Minnesota_-_DPLA_-_3f7ceb249cdeddec966be439fdb3a7fb.jpg |
-| `bakery.jpg` | مخبز | File:A display of Scali bread at the Winter Hill Bakery.jpg | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:A_display_of_Scali_bread_at_the_Winter_Hill_Bakery.jpg |
-| `mobile.jpg` | موبايلات | File:Mobile device on display at the Media Markt Sontplein, Groningen (2019) 03.jpg | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mobile_device_on_display_at_the_Media_Markt_Sontplein,_Groningen_(2019)_03.jpg |
-| `mechanic.jpg` | ميكانيكي | File:Car mechanic worker repairing suspension of lifted automobile at auto repair garage shop.jpg | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Car_mechanic_worker_repairing_suspension_of_lifted_automobile_at_auto_repair_garage_shop.jpg |
-| `electronics.jpg` | إلكترونيات | File:Washing machine aisle in a Japanese electronics store.jpg | CC0 | https://commons.wikimedia.org/wiki/File:Washing_machine_aisle_in_a_Japanese_electronics_store.jpg |
-
-لو صورة اتغيرت أو اتشالت، لازم يتحدّث الملف ده معاها.
+| الملف | القسم | الملف على Commons | الترخيص | المؤلف | المصدر |
+|---|---|---|---|---|---|
+| `appliance-1.jpg` | أجهزة كهربائية | File:The appliances section of a Home Depot store in Blairsville, Ga.jpg | CC BY 4.0 | Harrison Keely | https://commons.wikimedia.org/wiki/File:The_appliances_section_of_a_Home_Depot_store_in_Blairsville,_Ga.jpg |
+| `appliance-2.jpg` | أجهزة كهربائية | File:Large Household Appliances in a Home Improvement Store in California, in 2024 (17).jpg | CC BY-SA 4.0 | Stilfehler | https://commons.wikimedia.org/wiki/File:Large_Household_Appliances_in_a_Home_Improvement_Store_in_California,_in_2024_(17).jpg |
+| `appliance-3.jpg` | أجهزة كهربائية | File:Large Household Appliances in a Home Improvement Store in California, in 2024 (06).jpg | CC BY-SA 4.0 | Stilfehler | https://commons.wikimedia.org/wiki/File:Large_Household_Appliances_in_a_Home_Improvement_Store_in_California,_in_2024_(06).jpg |
+| `bakery-1.jpg` | مخبز | File:Bread Ahead Vanilla Doughnuts.jpg | CC BY 2.0 | Catherine Sharman | https://commons.wikimedia.org/wiki/File:Bread_Ahead_Vanilla_Doughnuts.jpg |
+| `bakery-2.jpg` | مخبز | File:Bread - La Brea Bakery Bread Pudding.jpg | CC BY 2.0 | Eric E Castro | https://commons.wikimedia.org/wiki/File:Bread_-_La_Brea_Bakery_Bread_Pudding.jpg |
+| `bakery-3.jpg` | مخبز | File:Sliced Wheat Bread National Bakery Ooty Aug25 A7CR 07148.jpg | CC BY-SA 4.0 | Timothy A. Gonsalves | https://commons.wikimedia.org/wiki/File:Sliced_Wheat_Bread_National_Bakery_Ooty_Aug25_A7CR_07148.jpg |
+| `barber-1.jpg` | حلاق | File:Prenovljeni frizerski salon v Gosposki ulici v Mariboru 1960 (2).jpg | Public domain | Unknown authorUnknown author | https://commons.wikimedia.org/wiki/File:Prenovljeni_frizerski_salon_v_Gosposki_ulici_v_Mariboru_1960_(2).jpg |
+| `barber-2.jpg` | حلاق | File:Virino en frizejo (Tjumeno).jpg | CC BY-SA 4.0 | RG72 | https://commons.wikimedia.org/wiki/File:Virino_en_frizejo_(Tjumeno).jpg |
+| `barber-3.jpg` | حلاق | File:Oscar Esquivias by Ángel Herraiz.jpg | CC BY-SA 4.0 | Angel Herraiz | https://commons.wikimedia.org/wiki/File:Oscar_Esquivias_by_%C3%81ngel_Herraiz.jpg |
+| `cafe-1.jpg` | كافيه | File:Starbucks coffee shop interior design.jpg | CC BY-SA 4.0 | Fumikas Sagisavas | https://commons.wikimedia.org/wiki/File:Starbucks_coffee_shop_interior_design.jpg |
+| `cafe-2.jpg` | كافيه | File:Interior Johnie's Coffee Shop 2021.jpg | CC BY-SA 4.0 | Downtowngal | https://commons.wikimedia.org/wiki/File:Interior_Johnie%27s_Coffee_Shop_2021.jpg |
+| `cafe-3.jpg` | كافيه | File:Interior Johnie's Coffee Shop 2021 2.jpg | CC BY-SA 4.0 | Downtowngal | https://commons.wikimedia.org/wiki/File:Interior_Johnie%27s_Coffee_Shop_2021_2.jpg |
+| `clothing-1.jpg` | ملابس | File:ArtAmbient boutique interior Arta.jpg | CC BY-SA 4.0 | Steffen Mokosch | https://commons.wikimedia.org/wiki/File:ArtAmbient_boutique_interior_Arta.jpg |
+| `clothing-2.jpg` | ملابس | File:DSCF0731 Staircase entrance flanked by mannequins and colorful clothing displays leading up into a boutique.jpg | CC BY-SA 4.0 | PattayaPatrol | https://commons.wikimedia.org/wiki/File:DSCF0731_Staircase_entrance_flanked_by_mannequins_and_colorful_clothing_displays_leading_up_into_a_boutique.jpg |
+| `clothing-3.jpg` | ملابس | File:Rafał Siciński - Sosnowiec żąda dostępu do morza.jpg | CC BY-SA 4.0 | Rafał Siciński | https://commons.wikimedia.org/wiki/File:Rafa%C5%82_Sici%C5%84ski_-_Sosnowiec_%C5%BC%C4%85da_dost%C4%99pu_do_morza.jpg |
+| `electronics-1.jpg` | إلكترونيات | File:Consumer Electronics Market - Chandni Chowk Road - Delhi 2014-05-13 3511.JPG | CC BY 3.0 | Biswarup Ganguly | https://commons.wikimedia.org/wiki/File:Consumer_Electronics_Market_-_Chandni_Chowk_Road_-_Delhi_2014-05-13_3511.JPG |
+| `electronics-2.jpg` | إلكترونيات | File:Consumer electronics store, Yonge Street (18849213614).jpg | CC BY 2.0 | Harvey Naylor | https://commons.wikimedia.org/wiki/File:Consumer_electronics_store,_Yonge_Street_(18849213614).jpg |
+| `electronics-3.jpg` | إلكترونيات | File:Sakuragawa Electronics Store 2022-11-13.jpg | CC0 | Asanagi | https://commons.wikimedia.org/wiki/File:Sakuragawa_Electronics_Store_2022-11-13.jpg |
+| `gym-1.jpg` | جيم | File:Salle de musculation de l'École polytechnique.jpg | CC BY-SA 3.0 | Jérémy Barande | https://commons.wikimedia.org/wiki/File:Salle_de_musculation_de_l%27%C3%89cole_polytechnique.jpg |
+| `gym-2.jpg` | جيم | File:Training equipment arranged in a gym room with a chalkboard and wall bars.jpg | CC BY 2.0 | Shixart1985 | https://commons.wikimedia.org/wiki/File:Training_equipment_arranged_in_a_gym_room_with_a_chalkboard_and_wall_bars.jpg |
+| `gym-3.jpg` | جيم | File:Dülmen, Spinnerei Bendix, Lagerhaus -- 2012 -- 3796.jpg | CC BY-SA 4.0 | Dietmar Rabich | https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Spinnerei_Bendix,_Lagerhaus_--_2012_--_3796.jpg |
+| `houseware-1.jpg` | أدوات منزلية | File:A household goods shop in Naha 2015.jpg | CC BY-SA 4.0 | Dquai | https://commons.wikimedia.org/wiki/File:A_household_goods_shop_in_Naha_2015.jpg |
+| `houseware-2.jpg` | أدوات منزلية | File:SZ 深圳 Shenzhen 福田 Futian 沙尾村 ShaWeiCun 城中村 village shop household goods tools knifes April 2024 R12S 01.jpg | CC0 | BiAFITEIW Luenam 6571 | https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E7%A6%8F%E7%94%B0_Futian_%E6%B2%99%E5%B0%BE%E6%9D%91_ShaWeiCun_%E5%9F%8E%E4%B8%AD%E6%9D%91_village_shop_household_goods_tools_knifes_April_2024_R12S_01.jpg |
+| `houseware-3.jpg` | أدوات منزلية | File:SZ 深圳 Shenzhen 福田 Futian 沙尾村 ShaWeiCun 城中村 village shop household goods tools knifes April 2024 R12S 02.jpg | CC0 | BiAFITEIW Luenam 6571 | https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E7%A6%8F%E7%94%B0_Futian_%E6%B2%99%E5%B0%BE%E6%9D%91_ShaWeiCun_%E5%9F%8E%E4%B8%AD%E6%9D%91_village_shop_household_goods_tools_knifes_April_2024_R12S_02.jpg |
+| `mechanic-1.jpg` | ميكانيكي | File:Car mechanic worker repairing suspension of lifted automobile at auto repair garage shop.jpg | CC BY 2.0 | Shixart1985 | https://commons.wikimedia.org/wiki/File:Car_mechanic_worker_repairing_suspension_of_lifted_automobile_at_auto_repair_garage_shop.jpg |
+| `mechanic-2.jpg` | ميكانيكي | File:Lewiston Garage Drumnadrochit.png | CC BY-SA 4.0 | Wipsenade at en.wikipedia | https://commons.wikimedia.org/wiki/File:Lewiston_Garage_Drumnadrochit.png |
+| `mechanic-3.jpg` | ميكانيكي | File:AUTO SOFT SERVICE TITAN.jpg | CC BY-SA 4.0 | Clementina Ciochina | https://commons.wikimedia.org/wiki/File:AUTO_SOFT_SERVICE_TITAN.jpg |
+| `mobile-1.jpg` | موبايلات | File:3 Kungsgatan Mobile Phone Store (22460724332).jpg | CC BY-SA 2.0 | Tony Webster from San Francisco, California | https://commons.wikimedia.org/wiki/File:3_Kungsgatan_Mobile_Phone_Store_(22460724332).jpg |
+| `mobile-2.jpg` | موبايلات | File:Russian phone store Nov 2007.jpg | CC BY 2.0 | Rachel Hinman | https://commons.wikimedia.org/wiki/File:Russian_phone_store_Nov_2007.jpg |
+| `mobile-3.jpg` | موبايلات | File:Banana street vendor with mobile phone lying on duyan in a rolling store 04.jpg | CC BY-SA 4.0 | FBenjr123 | https://commons.wikimedia.org/wiki/File:Banana_street_vendor_with_mobile_phone_lying_on_duyan_in_a_rolling_store_04.jpg |
+| `other-1.jpg` | أخرى | File:Cairo, Shopping street, Egypt.jpg | CC BY 4.0 | Vyacheslav Argenberg | https://commons.wikimedia.org/wiki/File:Cairo,_Shopping_street,_Egypt.jpg |
+| `other-2.jpg` | أخرى | File:Market, Shopping street, Aswan, Egypt.jpg | CC BY 4.0 | Vyacheslav Argenberg | https://commons.wikimedia.org/wiki/File:Market,_Shopping_street,_Aswan,_Egypt.jpg |
+| `other-3.jpg` | أخرى | File:Street Art as an advertisement for a Barber Shop in Alexandria.jpg | CC BY-SA 4.0 | Slyronit | https://commons.wikimedia.org/wiki/File:Street_Art_as_an_advertisement_for_a_Barber_Shop_in_Alexandria.jpg |
+| `pharmacy-1.jpg` | صيدلية | File:Highland Park Pharmacy interior 01.jpg | CC BY-SA 3.0 | Joe Mabel | https://commons.wikimedia.org/wiki/File:Highland_Park_Pharmacy_interior_01.jpg |
+| `pharmacy-2.jpg` | صيدلية | File:Highland Park Pharmacy interior 02.jpg | CC BY-SA 3.0 | Joe Mabel | https://commons.wikimedia.org/wiki/File:Highland_Park_Pharmacy_interior_02.jpg |
+| `pharmacy-3.jpg` | صيدلية | File:Highland Park Pharmacy interior 02A.jpg | CC BY-SA 3.0 | Joe Mabel | https://commons.wikimedia.org/wiki/File:Highland_Park_Pharmacy_interior_02A.jpg |
+| `plumbing-1.jpg` | أدوات صحية | File:Bathroom fixtures used as planters.jpg | CC BY 2.0 | Rick Obst | https://commons.wikimedia.org/wiki/File:Bathroom_fixtures_used_as_planters.jpg |
+| `plumbing-2.jpg` | أدوات صحية | File:Built-in Bathroom Fixtures (9057950477).jpg | CC BY 2.0 | Jonathan Haeber from Richmond, CA | https://commons.wikimedia.org/wiki/File:Built-in_Bathroom_Fixtures_(9057950477).jpg |
+| `plumbing-3.jpg` | أدوات صحية | File:EFTA00000024 - Small bathroom with white fixtures tiled floors and a shower stall visible through the doorway.jpg | Public domain | Federal Bureau of Investigation | https://commons.wikimedia.org/wiki/File:EFTA00000024_-_Small_bathroom_with_white_fixtures_tiled_floors_and_a_shower_stall_visible_through_the_doorway.jpg |
+| `restaurant-1.jpg` | مطعم | File:Restaurant room of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg | CC BY-SA 4.0 | Basile Morin | https://commons.wikimedia.org/wiki/File:Restaurant_room_of_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg |
+| `restaurant-2.jpg` | مطعم | File:Row of round tables and doors in restaurant of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg | CC BY-SA 4.0 | Basile Morin | https://commons.wikimedia.org/wiki/File:Row_of_round_tables_and_doors_in_restaurant_of_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg |
+| `restaurant-3.jpg` | مطعم | File:Restaurant Näsinneula.jpg | CC BY-SA 4.0 | kallerna | https://commons.wikimedia.org/wiki/File:Restaurant_N%C3%A4sinneula.jpg |
+| `satellite-1.jpg` | دش ورسيفرات | File:Erdfunkstelle Raisting 2.jpg | CC BY-SA 2.5 | Richard Bartz, Munich aka Makro Freak | https://commons.wikimedia.org/wiki/File:Erdfunkstelle_Raisting_2.jpg |
+| `satellite-2.jpg` | دش ورسيفرات | File:Satellite dish - Bell Canada.jpg | CC BY-SA 4.0 | Cantons-de-l'Est | https://commons.wikimedia.org/wiki/File:Satellite_dish_-_Bell_Canada.jpg |
+| `satellite-3.jpg` | دش ورسيفرات | File:Dish antenna satellite dish (2).jpg | CC BY-SA 3.0 | Irvin calicut | https://commons.wikimedia.org/wiki/File:Dish_antenna_satellite_dish_(2).jpg |
+| `stationery-1.jpg` | مكتبات وطباعة | File:Hindi notations on products, stationery shop, Delhi.jpeg | CC BY-SA 3.0 | User:psubhashish | https://commons.wikimedia.org/wiki/File:Hindi_notations_on_products,_stationery_shop,_Delhi.jpeg |
+| `stationery-2.jpg` | مكتبات وطباعة | File:Hindi notations on products, stationery shop, Delhi.jpeg | CC BY-SA 3.0 | User:psubhashish | https://commons.wikimedia.org/wiki/File:Hindi_notations_on_products,_stationery_shop,_Delhi.jpeg |
+| `stationery-3.jpg` | مكتبات وطباعة | File:Stationery shop, Apolló street corner, 2018 Pestújhely.jpg | CC BY-SA 3.0 | Globetrotter19 | https://commons.wikimedia.org/wiki/File:Stationery_shop,_Apoll%C3%B3_street_corner,_2018_Pest%C3%BAjhely.jpg |
+| `supermarket-1.jpg` | سوبر ماركت | File:Aisle in L Intermarche supermarket in Quebec City.jpg | CC BY-SA 4.0 | Wilfredo Rodríguez (Wilfredor) | https://commons.wikimedia.org/wiki/File:Aisle_in_L_Intermarche_supermarket_in_Quebec_City.jpg |
+| `supermarket-2.jpg` | سوبر ماركت | File:Supermarket-Aisle-TrafficControl-P1640011.jpg | CC0 | citytransportinfo | https://commons.wikimedia.org/wiki/File:Supermarket-Aisle-TrafficControl-P1640011.jpg |
+| `supermarket-3.jpg` | سوبر ماركت | File:Grocery Store Aisle, vermont.jpg | CC BY 4.0 | Tessa Bury | https://commons.wikimedia.org/wiki/File:Grocery_Store_Aisle,_vermont.jpg |
+| `tyre-1.jpg` | كاوتش وبطاريات | File:Tire shop, Baku (P1090228).jpg | CC BY-SA 4.0 | Matti Blume | https://commons.wikimedia.org/wiki/File:Tire_shop,_Baku_(P1090228).jpg |
+| `tyre-2.jpg` | كاوتش وبطاريات | File:Istanbul Continental tyre shop.jpg | CC BY-SA 4.0 | Reise Reise | https://commons.wikimedia.org/wiki/File:Istanbul_Continental_tyre_shop.jpg |
+| `tyre-3.jpg` | كاوتش وبطاريات | File:Tavas Riepas tire shop in Ozolnieki.jpg | CC BY-SA 4.0 | Андрей Романенко | https://commons.wikimedia.org/wiki/File:Tavas_Riepas_tire_shop_in_Ozolnieki.jpg |
