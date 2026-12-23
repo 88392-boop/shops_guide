@@ -47,7 +47,7 @@ class ShopThumb extends StatelessWidget {
   }
 }
 
-/// شارة صغيرة (مسافة/قسم) بشكل زجاجي.
+/// شارة صغيرة هادية: أيقونة ونص، من غير خلفية ولا حدود.
 class MiniChip extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -57,33 +57,27 @@ class MiniChip extends StatelessWidget {
     super.key,
     required this.icon,
     required this.label,
-    this.color = AppColors.neon,
+    this.color = AppColors.textDim,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: color.withValues(alpha: 0.28)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(icon, size: 13, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11.5,
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Icon(icon, size: 13, color: color),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Tajawal',
+            fontSize: 11.5,
+            height: 1.3,
+            color: color,
+            fontWeight: FontWeight.w500,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

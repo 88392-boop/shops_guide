@@ -126,15 +126,24 @@ class _AssistantScreenState extends State<AssistantScreen> {
               children: <Widget>[
                 _buildHeader(context),
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
-                    children: <Widget>[
-                      _buildIntro(),
-                      ..._turns.map((_Turn t) => Reveal(child: _buildTurn(t))),
-                      if (_turns.isEmpty) _buildExamples(),
-                      if (_thinking) _buildThinking(),
-                    ],
-                  ),
+                  child: _turns.isEmpty && !_thinking
+                      ? Center(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(
+                                Space.screen, Space.xs, Space.screen, Space.m),
+                            child: _buildEmpty(),
+                          ),
+                        )
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(
+                              Space.screen, Space.xs, Space.screen, Space.s),
+                          children: <Widget>[
+                            _buildIntro(),
+                            ..._turns
+                                .map((_Turn t) => Reveal(child: _buildTurn(t))),
+                            if (_thinking) _buildThinking(),
+                          ],
+                        ),
                 ),
                 _buildInput(),
               ],
@@ -157,8 +166,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
               height: 40,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.06),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                color: AppColors.surface,
+                border: Border.all(color: AppColors.line),
               ),
               child: const Icon(Icons.arrow_forward_rounded,
                   size: 18, color: AppColors.text),
@@ -172,14 +181,22 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 Text(
                   'مساعد الدليل',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontFamily: 'Tajawal',
+                    fontSize: 19,
+                    height: 1.3,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.text,
                   ),
                 ),
+                SizedBox(height: 2),
                 Text(
-                  'مساعد ذكي شغال أوفلاين',
-                  style: TextStyle(fontSize: 11, color: AppColors.cyan),
+                  'شغال من غير إنترنت',
+                  style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11,
+                    letterSpacing: 0.4,
+                    color: AppColors.textDim,
+                  ),
                 ),
               ],
             ),
@@ -189,56 +206,67 @@ class _AssistantScreenState extends State<AssistantScreen> {
     );
   }
 
-  Widget _buildIntro() {
+  /// شاشة فاضية: عنوان واحد كبير، سطر واحد، وأمثلة. مفيش كارت ولا زينة.
+  Widget _buildEmpty() {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: GlassCard(
-        radius: 20,
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            const Text(
-              'بيفهم: اسم محل أو جزء منه، كلمة قسم (صيدلية، كافيه، مطعم...)، '
-              'كلمات من الوصف زي "دش" أو "لابتوب"، وكلمة "أقرب" عشان يرتب بالمسافة.',
-              style: TextStyle(fontSize: 11.5, color: AppColors.text, height: 1.6),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'مش بيفهم: أسئلة مفتوحة أو كلام عام، والمواعيد وأسعار الخدمات مش موجودة في الدليل أصلًا.',
-              style: TextStyle(
-                fontSize: 11,
-                color: AppColors.muted.withValues(alpha: 0.95),
-                height: 1.6,
-              ),
-            ),
-          ],
-        ),
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const Text('مساعد الدليل', style: AppType.micro),
+          const SizedBox(height: Space.xs),
+          const Text('اسأل عن أي محل', style: AppType.display),
+          const SizedBox(height: Space.xs),
+          const Text(
+            'اسم محل، أو قسم زي صيدلية، أو كلمة من الوصف زي دش.',
+            style: AppType.label,
+          ),
+          const SizedBox(height: Space.xl),
+          Wrap(
+            spacing: Space.xs,
+            runSpacing: Space.xs,
+            children: _examples.map((String e) {
+              return GestureDetector(
+                onTap: () => _ask(e),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.m,
+                    vertical: Space.s,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: Text(
+                    e,
+                    style: const TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 12.5,
+                      color: AppColors.textDim,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: Space.xl),
+          const Text(
+            'شغال من غير إنترنت. المواعيد والأسعار مش في الدليل.',
+            style: AppType.micro,
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildExamples() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: _examples.map((String e) {
-        return GestureDetector(
-          onTap: () => _ask(e),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-            ),
-            child: Text(
-              e,
-              style: const TextStyle(fontSize: 12, color: AppColors.text),
-            ),
-          ),
-        );
-      }).toList(),
+  Widget _buildIntro() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s),
+      child: const Text(
+        'بيفهم اسم محل، أو قسم، أو كلمة من الوصف. المواعيد والأسعار مش في الدليل.',
+        style: AppType.micro,
+      ),
     );
   }
 
@@ -252,7 +280,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
             margin: const EdgeInsets.only(bottom: 8, top: 6),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              gradient: AppColors.neonGradient,
+              color: AppColors.accent,
               borderRadius: const BorderRadius.only(
                 topRight: Radius.circular(18),
                 topLeft: Radius.circular(18),
@@ -263,8 +291,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
             child: Text(
               turn.user,
               style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF04211F),
+                fontFamily: 'Tajawal',
+                fontSize: 13.5,
+                color: AppColors.onAccent,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -276,14 +305,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: AppColors.surface,
               borderRadius: const BorderRadius.only(
                 topRight: Radius.circular(18),
                 topLeft: Radius.circular(18),
                 bottomLeft: Radius.circular(4),
                 bottomRight: Radius.circular(18),
               ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+              border: Border.all(color: AppColors.line),
             ),
             child: _Typewriter(turn.reply),
           ),
@@ -351,9 +380,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+          border: Border.all(color: AppColors.line),
         ),
         child: const _Dots(),
       ),
@@ -362,24 +391,28 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   Widget _buildInput() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 6, 18, 14),
+      padding: const EdgeInsets.fromLTRB(Space.screen, Space.xs, Space.screen, Space.m),
       child: GlassCard(
-        radius: 26,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        radius: Radii.card,
+        padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 2),
         child: Row(
           children: <Widget>[
             Expanded(
               child: TextField(
                 controller: _controller,
-                style: const TextStyle(color: AppColors.text, fontSize: 13),
-                cursorColor: AppColors.neon,
+                style: const TextStyle(
+                  fontFamily: 'Tajawal',
+                  color: AppColors.text,
+                  fontSize: 14,
+                ),
+                cursorColor: AppColors.accent,
                 textInputAction: TextInputAction.send,
                 onChanged: (_) => UiFeedback.key(),
                 onSubmitted: _ask,
                 decoration: const InputDecoration(
                   border: InputBorder.none,
-                  hintText: 'اسأل عن مكان... مثال: أقرب صيدلية',
-                  hintStyle: TextStyle(color: AppColors.muted, fontSize: 12.5),
+                  hintText: 'أقرب صيدلية…',
+                  hintStyle: AppType.label,
                 ),
               ),
             ),
@@ -390,10 +423,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 height: 38,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: AppColors.neonGradient,
+                  color: AppColors.accent,
                 ),
                 child: const Icon(Icons.send_rounded,
-                    size: 18, color: Color(0xFF04211F)),
+                    size: 18, color: AppColors.onAccent),
               ),
             ),
           ],
@@ -415,7 +448,8 @@ class _Typewriter extends StatelessWidget {
       return Text(
         text,
         style: const TextStyle(
-          fontSize: 12.5,
+          fontFamily: 'Tajawal',
+          fontSize: 13.5,
           color: AppColors.text,
           height: 1.6,
         ),
@@ -433,7 +467,8 @@ class _Typewriter extends StatelessWidget {
         return Text(
           typing ? '${text.substring(0, n)}▍' : text,
           style: const TextStyle(
-            fontSize: 12.5,
+            fontFamily: 'Tajawal',
+            fontSize: 13.5,
             color: AppColors.text,
             height: 1.6,
           ),

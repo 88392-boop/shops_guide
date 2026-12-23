@@ -6,6 +6,7 @@ import '../services/location_service.dart';
 import '../services/search_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass.dart';
+import '../widgets/motion.dart';
 import '../widgets/neon_nav_bar.dart';
 import '../widgets/shop_thumb.dart';
 import 'about_screen.dart';
@@ -79,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final List<Shop> result = getFilteredShops();
 
     return Scaffold(
-      backgroundColor: AppColors.ink,
+      backgroundColor: AppColors.ground,
       extendBody: true,
       body: Stack(
         children: <Widget>[
@@ -117,53 +118,47 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// العنوان هو أعلى صوت في الشاشة: ملصق صغير فوقه، وبعده سطر واحد هادي.
   Widget _buildHeader(int count) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+      padding: const EdgeInsets.fromLTRB(
+        Space.screen,
+        Space.m,
+        Space.screen,
+        Space.s,
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Text(
-                  'دليل محلات المنطقة',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.text,
-                    height: 1.15,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-                const SizedBox(height: 2),
+                Text('دليل المنطقة', style: AppType.micro),
+                const SizedBox(height: Space.xxs),
+                Text('دليل المحلات', style: AppType.display),
+                const SizedBox(height: Space.xs),
                 Text(
-                  'الطالبية • فيصل • الهرم — $count محل',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+                  'الطالبية · فيصل · الهرم — $count محل',
+                  style: AppType.label,
                 ),
               ],
             ),
           ),
+          const SizedBox(width: Space.s),
           Container(
-            width: 50,
-            height: 50,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: AppColors.neonGradient,
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: AppColors.neon.withValues(alpha: 0.55),
-                  blurRadius: 28,
-                  spreadRadius: 1,
-                ),
-                BoxShadow(
-                  color: AppColors.cyan.withValues(alpha: 0.30),
-                  blurRadius: 44,
-                ),
-              ],
+              color: AppColors.surfaceHigh,
+              border: Border.all(color: AppColors.line),
             ),
-            child: const Icon(Icons.storefront_rounded,
-                color: Color(0xFF04211F), size: 25),
+            child: const Icon(
+              Icons.storefront_rounded,
+              color: AppColors.accent,
+              size: 21,
+            ),
           ),
         ],
       ),
@@ -172,28 +167,46 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildSearchBar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),
-      child: GlassCard(
-        radius: 20,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-        blur: 12,
+      padding: const EdgeInsets.fromLTRB(Space.screen, Space.xs, Space.screen, 0),
+      child: Container(
+        height: 50,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(color: AppColors.line),
+        ),
         child: TextField(
           controller: searchController,
           focusNode: searchFocus,
-          style: const TextStyle(color: AppColors.text, fontSize: 14),
-          cursorColor: AppColors.neon,
+          textAlignVertical: TextAlignVertical.center,
+          style: const TextStyle(
+            fontFamily: 'Tajawal',
+            color: AppColors.text,
+            fontSize: 14,
+          ),
+          cursorColor: AppColors.accent,
+          cursorWidth: 1.5,
           onChanged: (String value) => setState(() => searchText = value),
           decoration: InputDecoration(
             border: InputBorder.none,
-            hintText: 'اكتب اسم محل أو وصف الخدمة... مثال: دش أو صيانة لابتوب',
-            hintStyle: const TextStyle(color: AppColors.muted, fontSize: 13),
-            icon: const Icon(Icons.search_rounded,
-                color: AppColors.neon, size: 22),
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(vertical: 14),
+            hintText: 'اسم محل أو خدمة…',
+            hintStyle: AppType.label,
+            prefixIcon: const Icon(
+              Icons.search_rounded,
+              color: AppColors.accent,
+              size: 20,
+            ),
+            prefixIconConstraints: const BoxConstraints(minWidth: 44),
             suffixIcon: searchText.isEmpty
                 ? null
                 : IconButton(
-                    icon: const Icon(Icons.close_rounded,
-                        color: AppColors.muted, size: 18),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.textDim,
+                      size: 17,
+                    ),
                     onPressed: () {
                       searchController.clear();
                       setState(() => searchText = '');
@@ -207,46 +220,43 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCategoryStrip() {
     return SizedBox(
-      height: 44,
+      height: 52,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.screen,
+          vertical: Space.s,
+        ),
         itemCount: categories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: Space.xs),
         itemBuilder: (BuildContext context, int i) {
           final String category = categories[i];
           final bool selected = category == selectedCategory;
           return GestureDetector(
             onTap: () => _selectCategory(category),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 280),
-              curve: Curves.easeOut,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              duration: Motion.fast,
+              curve: Motion.curve,
+              padding: const EdgeInsets.symmetric(horizontal: Space.m),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: selected ? AppColors.neonGradient : null,
-                color: selected ? null : Colors.white.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(30),
+                color: selected
+                    ? AppColors.accent.withValues(alpha: 0.12)
+                    : AppColors.surface,
+                borderRadius: BorderRadius.circular(999),
                 border: Border.all(
                   color: selected
-                      ? Colors.transparent
-                      : Colors.white.withValues(alpha: 0.10),
+                      ? AppColors.accent.withValues(alpha: 0.45)
+                      : AppColors.line,
                 ),
-                boxShadow: selected
-                    ? <BoxShadow>[
-                        BoxShadow(
-                          color: AppColors.neon.withValues(alpha: 0.35),
-                          blurRadius: 18,
-                        ),
-                      ]
-                    : null,
               ),
               child: Text(
                 category,
                 style: TextStyle(
+                  fontFamily: 'Tajawal',
                   fontSize: 12.5,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? const Color(0xFF04211F) : AppColors.muted,
+                  color: selected ? AppColors.accent : AppColors.textDim,
                 ),
               ),
             ),
@@ -268,74 +278,47 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (list.isEmpty) {
       return ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 130),
+        padding: const EdgeInsets.fromLTRB(
+            Space.screen, Space.xs, Space.screen, 130),
         children: <Widget>[
-          SectionLabel(
-            'المحلات',
-            trailing: Text(
-              'عدد المحلات: ${result.length}',
-              style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+          SectionLabel('المحلات'),
+          const SizedBox(height: 80),
+          const Text(
+            'مفيش نتايج',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Tajawal',
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: AppColors.text,
             ),
           ),
-          const SizedBox(height: 70),
-          Center(
-            child: Column(
-              children: <Widget>[
-                Container(
-                  width: 84,
-                  height: 84,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.04),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
-                    ),
-                  ),
-                  child: const Icon(Icons.search_off_rounded,
-                      size: 36, color: AppColors.muted),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'مفيش نتايج مطابقة',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.text,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'جرّب وصف أقصر أو غيّر القسم',
-                  style: TextStyle(fontSize: 12.5, color: AppColors.muted),
-                ),
-              ],
-            ),
+          const SizedBox(height: Space.xs),
+          const Text(
+            'جرّب كلمة أقصر',
+            textAlign: TextAlign.center,
+            style: AppType.label,
           ),
         ],
       );
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 130),
+      padding: const EdgeInsets.fromLTRB(
+          Space.screen, Space.xs, Space.screen, 130),
       itemCount: list.length + 1,
       itemBuilder: (BuildContext context, int i) {
         if (i == 0) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 10, top: 2),
-            child: SectionLabel(
-              tab == 2 ? 'الأقرب ليك' : 'المحلات',
-              trailing: Text(
-                'عدد المحلات: ${result.length}',
-                style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
-              ),
-            ),
+          return SectionLabel(
+            tab == 2 ? 'الأقرب ليك' : 'المحلات',
+            trailing: Text('${result.length} محل', style: AppType.micro),
           );
         }
         final Shop shop = list[i - 1];
         return Appear(
           index: i - 1,
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: Space.xs),
             child: _ShopCard(shop: shop),
           ),
         );
@@ -345,13 +328,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCategoryGrid() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 130),
+      padding: const EdgeInsets.fromLTRB(
+          Space.screen, Space.xs, Space.screen, 130),
       children: <Widget>[
         const SectionLabel('اختار القسم'),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.s),
         Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: Space.xs,
+          runSpacing: Space.xs,
           children: categories.map((String category) {
             final int count =
                 shops.where((Shop s) => s.category == category).length;
@@ -362,12 +346,11 @@ class _HomeScreenState extends State<HomeScreen> {
               onTap: () => _selectCategory(category),
               child: Container(
                 width: 104,
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: Space.m),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(18),
-                  border:
-                      Border.all(color: Colors.white.withValues(alpha: 0.09)),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(Radii.card),
+                  border: Border.all(color: AppColors.line),
                 ),
                 child: Column(
                   children: <Widget>[
@@ -377,24 +360,19 @@ class _HomeScreenState extends State<HomeScreen> {
                           : iconForCategory(category),
                       size: 40,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: Space.s),
                     Text(
                       category,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: 11.5,
+                        fontFamily: 'Tajawal',
+                        fontSize: 12.5,
                         color: AppColors.text,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      '$count محل',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: AppColors.muted,
-                      ),
-                    ),
+                    Text('$count محل', style: AppType.micro),
                   ],
                 ),
               ),
@@ -417,21 +395,21 @@ class _ShopCard extends StatelessWidget {
     final bool hasCoords = shop.lat != null && shop.lng != null;
 
     return GlassCard(
-      radius: 24,
-      padding: const EdgeInsets.all(11),
+      radius: Radii.card,
+      padding: const EdgeInsets.all(Space.s),
       onTap: () {
         Navigator.of(context).push(
           PageRouteBuilder<void>(
-            transitionDuration: const Duration(milliseconds: 420),
+            transitionDuration: Motion.slow,
             pageBuilder: (_, _, _) => ShopDetailsScreen(shop: shop),
             transitionsBuilder: (_, Animation<double> a, _, Widget child) {
               final CurvedAnimation curve =
-                  CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
+                  CurvedAnimation(parent: a, curve: Motion.curve);
               return FadeTransition(
                 opacity: curve,
                 child: SlideTransition(
                   position: Tween<Offset>(
-                    begin: const Offset(0, 0.06),
+                    begin: const Offset(0, 0.03),
                     end: Offset.zero,
                   ).animate(curve),
                   child: child,
@@ -445,9 +423,13 @@ class _ShopCard extends StatelessWidget {
         children: <Widget>[
           Hero(
             tag: 'shop-image-${shop.name}',
-            child: ShopThumb(shop: shop, size: 72, radius: 20),
+            child: ShopThumb(
+              shop: shop,
+              size: 64,
+              radius: Radii.thumb,
+            ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: Space.s),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -457,50 +439,67 @@ class _ShopCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontFamily: 'Tajawal',
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w700,
+                    height: 1.3,
                     color: AppColors.text,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 2),
                 Text(
                   shop.category,
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.neon),
+                  style: const TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11.5,
+                    height: 1.3,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.accentMuted,
+                  ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: Space.xxs),
                 Text(
                   shop.address,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.muted,
-                    height: 1.35,
-                  ),
+                  style: AppType.label,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Space.xs),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
               if (origin != null && hasCoords)
-                MiniChip(
-                  icon: Icons.near_me_rounded,
-                  label: LocationService.formatDistance(
-                    LocationService.distanceKm(origin, LatLng(shop.lat!, shop.lng!)),
+                Text(
+                  LocationService.formatDistance(
+                    LocationService.distanceKm(
+                        origin, LatLng(shop.lat!, shop.lng!)),
+                  ),
+                  style: const TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textDim,
                   ),
                 )
               else
-                MiniChip(
-                  icon: Icons.phone_rounded,
-                  label: shop.phone,
-                  color: AppColors.cyan,
+                Text(
+                  shop.phone,
+                  style: const TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textDim,
+                  ),
                 ),
-              const SizedBox(height: 14),
-              const Icon(Icons.chevron_left_rounded,
-                  color: AppColors.muted, size: 18),
+              const SizedBox(height: Space.xs),
+              const Icon(
+                Icons.chevron_left_rounded,
+                color: AppColors.textDim,
+                size: 16,
+              ),
             ],
           ),
         ],

@@ -79,24 +79,25 @@ class ShopDetailsScreen extends StatelessWidget {
     return GestureDetector(
       onTap: () => _call(context),
       child: Container(
-        height: 58,
+        height: 54,
         decoration: BoxDecoration(
-          color: AppColors.cyan.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.cyan.withValues(alpha: 0.45)),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(color: AppColors.line),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             const Icon(Icons.event_available_rounded,
-                color: AppColors.cyan, size: 22),
+                color: AppColors.accent, size: 20),
             const SizedBox(width: 10),
             Text(
               'احجز بالتليفون · ${shop.phone}',
               style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: AppColors.cyan,
+                fontFamily: 'Tajawal',
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.text,
               ),
             ),
           ],
@@ -223,7 +224,7 @@ class ShopDetailsScreen extends StatelessWidget {
       child: SizedBox(
         height: 264,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(Radii.sheet),
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -246,7 +247,7 @@ class ShopDetailsScreen extends StatelessWidget {
                   return AnimatedBuilder(
                     animation: curve,
                     builder: (BuildContext c, Widget? child) {
-                      final double radius = lerpDouble(18, 30, curve.value) ?? 24;
+                      final double radius = lerpDouble(Radii.thumb, Radii.sheet, curve.value) ?? Radii.card;
                       return ClipRRect(
                         borderRadius: BorderRadius.circular(radius),
                         child: Material(
@@ -304,13 +305,6 @@ class ShopDetailsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              // بلوم نيون أسفل الصورة
-              Positioned(
-                bottom: -60,
-                left: -40,
-                right: -40,
-                child: GlowOrb(size: 220, opacity: 0.18),
-              ),
               Positioned(
                 top: 10,
                 left: 12,
@@ -318,10 +312,9 @@ class ShopDetailsScreen extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.42),
+                    color: Colors.black.withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(30),
-                    border:
-                        Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                    border: Border.all(color: AppColors.line),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -347,18 +340,18 @@ class ShopDetailsScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.neon.withValues(alpha: 0.16),
+                        color: Colors.black.withValues(alpha: 0.45),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: AppColors.neon.withValues(alpha: 0.40),
-                        ),
+                        border: Border.all(color: AppColors.line),
                       ),
                       child: Text(
                         shop.category,
                         style: const TextStyle(
-                          fontSize: 10.5,
-                          color: AppColors.neon,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: 'Tajawal',
+                          fontSize: 11,
+                          letterSpacing: 0.4,
+                          color: AppColors.text,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -366,13 +359,11 @@ class ShopDetailsScreen extends StatelessWidget {
                     Text(
                       shop.name,
                       style: const TextStyle(
-                        fontSize: 25,
+                        fontFamily: 'Tajawal',
+                        fontSize: 26,
                         fontWeight: FontWeight.w800,
                         color: AppColors.text,
                         height: 1.2,
-                        shadows: <Shadow>[
-                          Shadow(color: Color(0xCC000000), blurRadius: 12),
-                        ],
                       ),
                     ),
                   ],
@@ -513,36 +504,23 @@ class ShopDetailsScreen extends StatelessWidget {
     return GestureDetector(
       onTap: () => _call(context),
       child: Container(
-        height: 64,
+        height: 58,
         decoration: BoxDecoration(
-          gradient: AppColors.neonGradient,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: AppColors.neon.withValues(alpha: 0.45),
-              blurRadius: 34,
-              spreadRadius: -4,
-              offset: const Offset(0, 12),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          color: AppColors.accent,
+          borderRadius: BorderRadius.circular(Radii.card),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            const Icon(Icons.call_rounded, color: Color(0xFF04211F), size: 24),
+            const Icon(Icons.call_rounded, color: AppColors.onAccent, size: 22),
             const SizedBox(width: 10),
             Text(
-              'اتصل بالمحل · ${shop.phone}',
+              'اتصل · ${shop.phone}',
               style: const TextStyle(
+                fontFamily: 'Tajawal',
                 fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF04211F),
+                fontWeight: FontWeight.w700,
+                color: AppColors.onAccent,
               ),
             ),
           ],
@@ -742,9 +720,11 @@ class _Stat extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            color: AppColors.neon,
+            fontFamily: 'Tajawal',
+            fontSize: 21,
+            height: 1.2,
+            fontWeight: FontWeight.w700,
+            color: AppColors.accent,
           ),
         ),
         const SizedBox(height: 2),
