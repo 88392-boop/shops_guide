@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../data/audio_manifest.dart';
 import '../services/sound_settings.dart';
+import '../services/feedback.dart';
 import '../theme/app_theme.dart';
 import 'motion.dart';
 import 'glass.dart';
@@ -132,6 +133,7 @@ class _SoundCardState extends State<SoundCard> {
                 onTap: asset == null
                     ? null
                     : () {
+                        UiFeedback.tap();
                         if (_playing) {
                           _player.pause();
                           setState(() => _playing = false);
@@ -217,7 +219,10 @@ class _SoundCardState extends State<SoundCard> {
               ),
               if (asset != null && _playing)
                 GestureDetector(
-                  onTap: _stop,
+                  onTap: () {
+                    UiFeedback.tap();
+                    _stop();
+                  },
                   child: const Padding(
                     padding: EdgeInsets.all(6),
                     child: Icon(Icons.stop_rounded,

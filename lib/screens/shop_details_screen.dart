@@ -481,7 +481,10 @@ class ShopDetailsScreen extends StatelessWidget {
           if (hasCoords) ...<Widget>[
             const SizedBox(height: 10),
             GestureDetector(
-              onTap: () => _openDirections(context),
+              onTap: () {
+                UiFeedback.tap();
+                _openDirections(context);
+              },
               child: Row(
                 children: <Widget>[
                   const Icon(Icons.map_outlined, size: 15, color: AppColors.cyan),

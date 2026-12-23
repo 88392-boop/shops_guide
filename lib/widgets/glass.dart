@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../services/feedback.dart';
 import '../theme/app_theme.dart';
 import 'motion.dart';
 
@@ -89,11 +90,13 @@ class GlassCard extends StatelessWidget {
       ),
     );
 
-    if (onTap == null) {
-      return content;
-    }
+    // أي كارت بيتداس عليه بيدّي كليك النظام + اهتزاز خفيف،
+    // وبيتقفل مع كتم الصوت من الإعدادات.
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        UiFeedback.tap();
+        onTap?.call();
+      },
       behavior: HitTestBehavior.opaque,
       child: content,
     );
