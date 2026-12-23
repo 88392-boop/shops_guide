@@ -259,7 +259,7 @@ class _Lens extends StatelessWidget {
                 gradient: RadialGradient(
                   radius: 0.9,
                   colors: <Color>[
-                    AppColors.neon.withValues(alpha: bloom * 0.55),
+                    AppColors.neon.withValues(alpha: bloom * 0.72),
                     AppColors.neon.withValues(alpha: 0),
                   ],
                 ),
@@ -284,7 +284,7 @@ class _Lens extends StatelessWidget {
                 ),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: AppColors.neon.withValues(alpha: 0.18),
+                    color: AppColors.neon.withValues(alpha: 0.30),
                     blurRadius: 16,
                     spreadRadius: -6,
                   ),

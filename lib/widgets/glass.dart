@@ -44,11 +44,11 @@ class GlassCard extends StatelessWidget {
                 const LinearGradient(
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
-                  colors: <Color>[Color(0x1AFFFFFF), Color(0x07FFFFFF)],
+                  colors: <Color>[Color(0x1FFFFFFF), Color(0x0BFFFFFF)],
                 ),
             borderRadius: br,
             border: Border.all(
-              color: borderColor ?? Colors.white.withValues(alpha: 0.11),
+              color: borderColor ?? Colors.white.withValues(alpha: 0.15),
             ),
             boxShadow: <BoxShadow>[
               BoxShadow(

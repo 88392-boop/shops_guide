@@ -55,7 +55,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
     UiFeedback.tap();
     setState(() => _thinking = true);
     final _Turn turn = _answer(q);
-    await Future<void>.delayed(Duration.zero);
+    // وقفة حقيقية عشان نقط التفكير تبان، بدل ما الرد يظهر في نفس الفريم.
+    await Future<void>.delayed(
+      Motion.reduced(context)
+          ? const Duration(milliseconds: 150)
+          : const Duration(milliseconds: 750),
+    );
     if (!mounted) {
       return;
     }
@@ -406,16 +411,27 @@ class _Typewriter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (Motion.reduced(context)) {
+      return Text(
+        text,
+        style: const TextStyle(
+          fontSize: 12.5,
+          color: AppColors.text,
+          height: 1.6,
+        ),
+      );
+    }
+    final int chars = text.length;
+    final Duration d = Duration(milliseconds: (chars * 30).clamp(560, 1900));
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
-      duration: Motion.reduced(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 320),
-      curve: Curves.easeOut,
+      duration: d,
+      curve: Curves.linear,
       builder: (BuildContext context, double t, Widget? _) {
-        final int n = (text.length * t).round().clamp(0, text.length);
+        final int n = (chars * t).round().clamp(0, chars);
+        final bool typing = n < chars;
         return Text(
-          text.substring(0, n),
+          typing ? '${text.substring(0, n)}▍' : text,
           style: const TextStyle(
             fontSize: 12.5,
             color: AppColors.text,

@@ -129,10 +129,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Text(
                   'دليل محلات المنطقة',
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: 26,
                     fontWeight: FontWeight.w800,
                     color: AppColors.text,
-                    height: 1.2,
+                    height: 1.15,
+                    letterSpacing: 0.2,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -144,20 +145,25 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           Container(
-            width: 44,
-            height: 44,
+            width: 50,
+            height: 50,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: AppColors.neonGradient,
               boxShadow: <BoxShadow>[
                 BoxShadow(
-                  color: AppColors.neon.withValues(alpha: 0.35),
-                  blurRadius: 20,
+                  color: AppColors.neon.withValues(alpha: 0.55),
+                  blurRadius: 28,
+                  spreadRadius: 1,
+                ),
+                BoxShadow(
+                  color: AppColors.cyan.withValues(alpha: 0.30),
+                  blurRadius: 44,
                 ),
               ],
             ),
             child: const Icon(Icons.storefront_rounded,
-                color: Color(0xFF04211F), size: 23),
+                color: Color(0xFF04211F), size: 25),
           ),
         ],
       ),
