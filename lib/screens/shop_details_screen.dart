@@ -52,25 +52,27 @@ class ShopDetailsScreen extends StatelessWidget {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مش قادر أفتح الخرائط')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('مش قادر أفتح الخرائط')));
       }
     }
   }
 
   Future<void> _openLink(BuildContext context, String url) async {
     try {
-      final bool ok = await launchUrl(Uri.parse(url),
-          mode: LaunchMode.externalApplication);
+      final bool ok = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
       if (!ok) {
         throw StateError('failed');
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مش قادر أفتح الرابط ده')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('مش قادر أفتح الرابط ده')));
       }
     }
   }
@@ -88,8 +90,11 @@ class ShopDetailsScreen extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            const Icon(Icons.event_available_rounded,
-                color: AppColors.accent, size: 20),
+            const Icon(
+              Icons.event_available_rounded,
+              color: AppColors.accent,
+              size: 20,
+            ),
             const SizedBox(width: 10),
             Text(
               'احجز بالتليفون · ${shop.phone}',
@@ -133,59 +138,77 @@ class ShopDetailsScreen extends StatelessWidget {
       body: Stack(
         children: <Widget>[
           const AppBackdrop(),
-          ListView(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 32),
+          Column(
             children: <Widget>[
-              _buildHeader(context),
-              const SizedBox(height: 18),
-              if (shop.rating > 0) ...<Widget>[
-                Row(
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.screen,
+                    0,
+                    Space.screen,
+                    Space.m,
+                  ),
                   children: <Widget>[
-                    MiniChip(
-                      icon: Icons.star_rounded,
-                      label: '${shop.rating} من 5',
-                      color: AppColors.amber,
+                    _buildHeader(context),
+                    const SizedBox(height: 18),
+                    if (shop.rating > 0) ...<Widget>[
+                      Row(
+                        children: <Widget>[
+                          MiniChip(
+                            icon: Icons.star_rounded,
+                            label: '${shop.rating} من 5',
+                            color: AppColors.amber,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    Reveal(
+                      delay: const Duration(milliseconds: 60),
+                      child: _buildDistanceCard(
+                        context,
+                        km,
+                        minutes,
+                        hasCoords,
+                      ),
                     ),
+                    const SizedBox(height: 16),
+                    Reveal(
+                      delay: const Duration(milliseconds: 150),
+                      child: _buildCallButton(context),
+                    ),
+                    const SizedBox(height: 16),
+                    Reveal(
+                      delay: const Duration(milliseconds: 200),
+                      child: SoundCard(shopId: shopAudioId(shop)),
+                    ),
+                    const SizedBox(height: 16),
+                    Reveal(
+                      delay: const Duration(milliseconds: 230),
+                      child: _buildInfoCard(context),
+                    ),
+                    if (shop.description.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 16),
+                      Reveal(
+                        delay: const Duration(milliseconds: 300),
+                        child: _buildAboutCard(),
+                      ),
+                    ],
+                    if (shopAcceptsBooking(shop) &&
+                        shop.phone.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 16),
+                      _buildBookingButton(context),
+                    ],
+                    const SizedBox(height: 16),
+                    _buildSourceCard(),
+                    const SizedBox(height: 16),
+                    _buildVerification(),
+                    const SizedBox(height: 12),
+                    _buildDisclaimer(),
                   ],
                 ),
-                const SizedBox(height: 12),
-              ],
-              Reveal(
-                delay: const Duration(milliseconds: 60),
-                child: _buildDistanceCard(context, km, minutes, hasCoords),
               ),
-              const SizedBox(height: 16),
-              Reveal(
-                delay: const Duration(milliseconds: 150),
-                child: _buildCallButton(context),
-              ),
-              const SizedBox(height: 16),
-              Reveal(
-                delay: const Duration(milliseconds: 200),
-                child: SoundCard(shopId: shopAudioId(shop)),
-              ),
-              const SizedBox(height: 16),
-              Reveal(
-                delay: const Duration(milliseconds: 230),
-                child: _buildInfoCard(context),
-              ),
-              if (shop.description.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 16),
-                Reveal(
-                  delay: const Duration(milliseconds: 300),
-                  child: _buildAboutCard(),
-                ),
-              ],
-              if (shopAcceptsBooking(shop) && shop.phone.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 16),
-                _buildBookingButton(context),
-              ],
-              const SizedBox(height: 16),
-              _buildSourceCard(),
-              const SizedBox(height: 16),
-              _buildVerification(),
-              const SizedBox(height: 12),
-              _buildDisclaimer(),
+              _buildColophon(),
             ],
           ),
           Positioned(
@@ -230,42 +253,57 @@ class ShopDetailsScreen extends StatelessWidget {
             children: <Widget>[
               Hero(
                 tag: 'shop-image-${shop.name}',
-                flightShuttleBuilder: (
-                  BuildContext ctx,
-                  Animation<double> animation,
-                  HeroFlightDirection dir,
-                  BuildContext fromCtx,
-                  BuildContext toCtx,
-                ) {
-                  final Hero hero = (dir == HeroFlightDirection.push
-                      ? toCtx.widget
-                      : fromCtx.widget) as Hero;
-                  final CurvedAnimation curve = CurvedAnimation(
-                    parent: animation,
-                    curve: Curves.easeInOutCubic,
-                  );
-                  return AnimatedBuilder(
-                    animation: curve,
-                    builder: (BuildContext c, Widget? child) {
-                      final double radius = lerpDouble(Radii.thumb, Radii.sheet, curve.value) ?? Radii.card;
-                      return ClipRRect(
-                        borderRadius: BorderRadius.circular(radius),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: FadeTransition(opacity: curve, child: child),
-                        ),
+                flightShuttleBuilder:
+                    (
+                      BuildContext ctx,
+                      Animation<double> animation,
+                      HeroFlightDirection dir,
+                      BuildContext fromCtx,
+                      BuildContext toCtx,
+                    ) {
+                      final Hero hero =
+                          (dir == HeroFlightDirection.push
+                                  ? toCtx.widget
+                                  : fromCtx.widget)
+                              as Hero;
+                      final CurvedAnimation curve = CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeInOutCubic,
+                      );
+                      return AnimatedBuilder(
+                        animation: curve,
+                        builder: (BuildContext c, Widget? child) {
+                          final double radius =
+                              lerpDouble(
+                                Radii.thumb,
+                                Radii.sheet,
+                                curve.value,
+                              ) ??
+                              Radii.card;
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(radius),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: FadeTransition(
+                                opacity: curve,
+                                child: child,
+                              ),
+                            ),
+                          );
+                        },
+                        child: hero.child,
                       );
                     },
-                    child: hero.child,
-                  );
-                },
                 child: asset == null
                     ? Container(
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
-                            colors: <Color>[Color(0xFF0E3B3A), Color(0xFF06181A)],
+                            colors: <Color>[
+                              Color(0xFF0E3B3A),
+                              Color(0xFF06181A),
+                            ],
                           ),
                         ),
                         child: Center(
@@ -309,8 +347,10 @@ class ShopDetailsScreen extends StatelessWidget {
                 top: 10,
                 left: 12,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(30),
@@ -319,7 +359,11 @@ class ShopDetailsScreen extends StatelessWidget {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(Icons.image_outlined, size: 12, color: AppColors.text),
+                      Icon(
+                        Icons.image_outlined,
+                        size: 12,
+                        color: AppColors.text,
+                      ),
                       SizedBox(width: 5),
                       Text(
                         'صورة توضيحية للقسم',
@@ -338,7 +382,9 @@ class ShopDetailsScreen extends StatelessWidget {
                   children: <Widget>[
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.45),
                         borderRadius: BorderRadius.circular(20),
@@ -377,7 +423,11 @@ class ShopDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildDistanceCard(
-      BuildContext context, double? km, int? minutes, bool hasCoords) {
+    BuildContext context,
+    double? km,
+    int? minutes,
+    bool hasCoords,
+  ) {
     final bool hasDistance = km != null && minutes != null;
     final LatLng? origin = LocationService.device.value;
 
@@ -402,8 +452,10 @@ class ShopDetailsScreen extends StatelessWidget {
               const Spacer(),
               if (hasDistance)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.amber.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(20),
@@ -459,9 +511,9 @@ class ShopDetailsScreen extends StatelessWidget {
             Text(
               shop.geoLevel == 'street'
                   ? 'الإحداثيات نقطة على الشارع مش العقار بالظبط، فالمسافة تقديرية. '
-                      'الوقت على متوسط سرعة داخل البلد، والمسار الحقيقي ممكن يطول.'
+                        'الوقت على متوسط سرعة داخل البلد، والمسار الحقيقي ممكن يطول.'
                   : 'محسوبة من موقعك الحالي على خط مباشر، والوقت على متوسط سرعة داخل البلد. '
-                      'المسار الحقيقي ممكن يطول.',
+                        'المسار الحقيقي ممكن يطول.',
               style: const TextStyle(
                 fontSize: 10.5,
                 color: AppColors.muted,
@@ -478,7 +530,11 @@ class ShopDetailsScreen extends StatelessWidget {
               },
               child: Row(
                 children: <Widget>[
-                  const Icon(Icons.map_outlined, size: 15, color: AppColors.cyan),
+                  const Icon(
+                    Icons.map_outlined,
+                    size: 15,
+                    color: AppColors.cyan,
+                  ),
                   const SizedBox(width: 6),
                   const Text(
                     'الاتجاهات على خرائط جوجل',
@@ -489,8 +545,11 @@ class ShopDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(Icons.open_in_new_rounded,
-                      size: 12, color: AppColors.cyan),
+                  const Icon(
+                    Icons.open_in_new_rounded,
+                    size: 12,
+                    color: AppColors.cyan,
+                  ),
                 ],
               ),
             ),
@@ -556,10 +615,16 @@ class ShopDetailsScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 children: <Widget>[
-                  const Icon(Icons.link_rounded, size: 18, color: AppColors.neon),
+                  const Icon(
+                    Icons.link_rounded,
+                    size: 18,
+                    color: AppColors.neon,
+                  ),
                   const SizedBox(width: 10),
-                  const Text('روابط المحل',
-                      style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  const Text(
+                    'روابط المحل',
+                    style: TextStyle(fontSize: 11, color: AppColors.muted),
+                  ),
                   const Spacer(),
                   if (shop.facebookUrl != null)
                     _LinkPill(
@@ -602,7 +667,11 @@ class ShopDetailsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             shop.description,
-            style: const TextStyle(fontSize: 13, color: AppColors.text, height: 1.5),
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.text,
+              height: 1.5,
+            ),
           ),
           if (shop.keywords.isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),
@@ -611,17 +680,23 @@ class ShopDetailsScreen extends StatelessWidget {
               runSpacing: 6,
               children: shop.keywords.take(8).map((String keyword) {
                 return Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
                   ),
                   child: Text(
                     keyword,
-                    style: const TextStyle(fontSize: 10.5, color: AppColors.muted),
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: AppColors.muted,
+                    ),
                   ),
                 );
               }).toList(),
@@ -680,6 +755,35 @@ class ShopDetailsScreen extends StatelessWidget {
     );
   }
 
+  /// ختام مقصود للصفحة: خط شعرة واسم الدليل وعدد المحلات.
+  /// بيانات حقيقية، مش حشو، عشان الصفحة متخلصش بنص شاشة فاضية.
+  Widget _buildColophon() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.m),
+      child: Column(
+        children: <Widget>[
+          const Divider(height: 1, thickness: 1, color: AppColors.line),
+          const SizedBox(height: Space.s),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Container(
+                width: 4,
+                height: 4,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.accent,
+                ),
+              ),
+              const SizedBox(width: Space.xs),
+              Text('دليل المحلات · ${shops.length} محل', style: AppType.micro),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDisclaimer() {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -697,7 +801,11 @@ class ShopDetailsScreen extends StatelessWidget {
             child: Text(
               'بيانات الدلائل وأرقام التليفونات والمواعيد ممكن تتغير. اتصل بالمحل قبل الزيارة للتأكد. '
               'الصورة توضيحية للقسم مش صورة المحل نفسه.',
-              style: TextStyle(fontSize: 11, color: AppColors.text, height: 1.45),
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.text,
+                height: 1.45,
+              ),
             ),
           ),
         ],
@@ -791,7 +899,11 @@ class _InfoRow extends StatelessWidget {
               onTap: onCopy,
               child: const Padding(
                 padding: EdgeInsets.all(6),
-                child: Icon(Icons.copy_rounded, size: 16, color: AppColors.muted),
+                child: Icon(
+                  Icons.copy_rounded,
+                  size: 16,
+                  color: AppColors.muted,
+                ),
               ),
             ),
         ],
@@ -805,7 +917,11 @@ class _LinkPill extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const _LinkPill({required this.icon, required this.label, required this.onTap});
+  const _LinkPill({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -823,8 +939,10 @@ class _LinkPill extends StatelessWidget {
           children: <Widget>[
             Icon(icon, size: 13, color: AppColors.neon),
             const SizedBox(width: 5),
-            Text(label,
-                style: const TextStyle(fontSize: 11, color: AppColors.neon)),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 11, color: AppColors.neon),
+            ),
           ],
         ),
       ),

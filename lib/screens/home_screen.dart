@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/shops_data.dart';
 import '../models/shop.dart';
+import '../services/feedback.dart';
 import '../services/location_service.dart';
 import '../services/search_service.dart';
 import '../theme/app_theme.dart';
@@ -483,26 +485,54 @@ class _ShopCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     color: AppColors.textDim,
                   ),
-                )
-              else
-                Text(
-                  shop.phone,
-                  style: const TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textDim,
-                  ),
                 ),
-              const SizedBox(height: Space.xs),
-              const Icon(
-                Icons.chevron_left_rounded,
-                color: AppColors.textDim,
-                size: 16,
-              ),
+              if (origin != null && hasCoords) const SizedBox(height: Space.xs),
+              _CallButton(phone: shop.phone),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// زرار اتصال صغير على الكارت: حد أكسنت رفيع وأيقونة، من غير توهّج.
+/// بيدّي نفس إحساس "دوس عشان تكلم" من غير ما يبقى هو أعلى صوت في الكارت.
+class _CallButton extends StatelessWidget {
+  final String phone;
+
+  const _CallButton({required this.phone});
+
+  Future<void> _call() async {
+    UiFeedback.tap();
+    try {
+      await launchUrl(Uri(scheme: 'tel', path: phone));
+    } catch (_) {
+      // على الويب أو لو الجهاز مش بيدعم الاتصال، الزرار بيفضل شكله صح
+      // ومش بنوعد بحاجة مش بتحصل.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _call,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: AppColors.accent.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AppColors.accent.withValues(alpha: 0.38),
+          ),
+        ),
+        child: const Icon(
+          Icons.call_rounded,
+          size: 18,
+          color: AppColors.accent,
+        ),
       ),
     );
   }
